@@ -34,6 +34,27 @@ describe("canonical content hub", () => {
     expect(resolved?.data.type === "log" && resolved.data.entries[0].title).toBe("CV-only role")
   })
 
+  it("persists uploaded portraits for the portfolio and every CV", () => {
+    const hub = sampleHub()
+    const portfolio = cloneDefaultContent()
+    portfolio.profileData.profileImage = { url: "https://res.cloudinary.com/demo/portfolio.jpg", alt: "Portfolio portrait" }
+    const cvImage = { url: "https://res.cloudinary.com/demo/cv.jpg", alt: "CV portrait" }
+    const drafts = materializeCvPresets(hub).map((preset) => ({
+      ...preset,
+      content: { ...preset.content, profileExtras: { drivingLicences: [], references: [], ...preset.content.profileExtras, profileImage: cvImage } },
+    }))
+    const patch = editorPatchSchema.parse({
+      baseRevision: hub.revision,
+      operations: [
+        { type: "replace-portfolio", content: portfolio },
+        { type: "replace-presets", presets: drafts, activePresetId: drafts[0].id },
+      ],
+    })
+    const next = applyEditorOperations(hub, patch.operations)
+    expect(contentHubDocumentSchema.parse(next).portfolio.profileData.profileImage).toEqual(portfolio.profileData.profileImage)
+    for (const preset of materializeCvPresets(next)) expect(preset.content.profileExtras?.profileImage).toEqual(cvImage)
+  })
+
   it("keeps public snapshots frozen until the draft is published", () => {
     const hub = sampleHub()
     const presetId = hub.presets[0].id

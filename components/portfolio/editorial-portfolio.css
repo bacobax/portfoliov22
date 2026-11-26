@@ -1270,6 +1270,17 @@ ul{list-style:none}
 .about-education-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(320px,5fr);gap:clamp(36px,6vw,92px);align-items:start}
 .about-compact-copy{display:grid;grid-template-columns:144px minmax(0,1fr);gap:28px;align-items:start}
 .about-compact-copy .about-portrait{width:144px;flex-basis:auto}
+.about-portrait-column{display:grid;gap:10px;justify-items:start;min-width:0}
+.portrait-editor{display:flex;flex-wrap:wrap;gap:6px}
+.portrait-editor button{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);
+  border-radius:99px;padding:6px 11px;font-family:var(--font-mono);
+  font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  transition:background-color .2s,color .2s,border-color .2s;
+}
+.portrait-editor button:hover:not(:disabled){background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.portrait-editor button:disabled{opacity:.55;cursor:progress}
+.portrait-editor-error{flex-basis:100%;margin:0;font-size:.72rem;color:#b3261e}
 .about-profile-heading{font-size:clamp(1.5rem,2.5vw,2.35rem);line-height:1;letter-spacing:-.035em;margin-top:15px}
 .about-disclosure{margin-top:24px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .about-disclosure-trigger{
