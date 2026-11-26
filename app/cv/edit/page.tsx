@@ -577,6 +577,14 @@ export default function CvEditorPage() {
       sourceContent: canonicalCvSeed ?? presets[0]?.content,
     })
     preset.regionalOptions.showPhoto = newPreset.showPhoto
+    // The uploaded portrait is shared by every CV; the canonical seed does not carry it.
+    const sharedImage = presets.find((p) => p.content.profileExtras?.profileImage)?.content.profileExtras?.profileImage
+    if (sharedImage) {
+      preset.content = {
+        ...preset.content,
+        profileExtras: { drivingLicences: [], references: [], ...preset.content.profileExtras, profileImage: sharedImage },
+      }
+    }
     activePresetIdRef.current = preset.id
     setActivePresetId(preset.id)
     updatePresets((prev) => [...prev, preset])
