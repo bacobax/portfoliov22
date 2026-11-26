@@ -51,6 +51,7 @@ export async function POST(request: Request) {
 
   const formData = await request.formData().catch(() => null)
   const file = formData?.get("file")
+  const folder = formData?.get("purpose") === "profile" ? "portfolio/profile" : "portfolio/projects"
 
   if (!(file instanceof File)) {
     return NextResponse.json({ success: false, error: "Missing image file" }, { status: 400 })
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
   try {
     const fileBuffer = Buffer.from(await file.arrayBuffer())
     const image = await uploadProjectImageBuffer(fileBuffer, {
-      folder: "portfolio/projects",
+      folder,
       use_filename: true,
       unique_filename: true,
       overwrite: false,

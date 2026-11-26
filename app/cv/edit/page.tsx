@@ -41,6 +41,8 @@ import type {
   CvLogEntry,
   CvTagGroup,
   CvLinkItem,
+  CvProfileExtras,
+  CvProfileImage,
 } from "@/lib/cv-content"
 import type { CvPreset, CvLayoutId } from "@/lib/cv-presets"
 import { cvAgentDocumentSchema } from "@/lib/cv-agent-document"
@@ -77,6 +79,7 @@ import {
   type CvPersonalField,
 } from "@/lib/cv-templates"
 import profilePicture from "@/app/prof_pic.jpeg"
+import { CvPhotoField } from "@/components/cv/cv-photo-field"
 import {
   CONTENT_HUB_CHANNEL,
   ContentHubDrawer,
@@ -574,6 +577,14 @@ export default function CvEditorPage() {
       sourceContent: canonicalCvSeed ?? presets[0]?.content,
     })
     preset.regionalOptions.showPhoto = newPreset.showPhoto
+    // The uploaded portrait is shared by every CV; the canonical seed does not carry it.
+    const sharedImage = presets.find((p) => p.content.profileExtras?.profileImage)?.content.profileExtras?.profileImage
+    if (sharedImage) {
+      preset.content = {
+        ...preset.content,
+        profileExtras: { drivingLicences: [], references: [], ...preset.content.profileExtras, profileImage: sharedImage },
+      }
+    }
     activePresetIdRef.current = preset.id
     setActivePresetId(preset.id)
     updatePresets((prev) => [...prev, preset])
@@ -602,6 +613,16 @@ export default function CvEditorPage() {
 
   const updatePresetMetadata = (id: string, updater: (preset: CvPreset) => CvPreset) => {
     updatePresets((prev) => prev.map((preset) => preset.id === id ? updater(preset) : preset))
+  }
+
+  /* One portrait for every CV; whether it shows stays a per-CV choice. */
+  const setCvProfileImage = (image: CvProfileImage | undefined) => {
+    updatePresets((prev) => prev.map((preset) => {
+      const { profileImage: _previous, ...extras }: CvProfileExtras = {
+        drivingLicences: [], references: [], ...preset.content.profileExtras,
+      }
+      return { ...preset, content: { ...preset.content, profileExtras: image ? { ...extras, profileImage: image } : extras } }
+    }))
   }
 
   /* ── inline editing on the proof ── */
@@ -1216,6 +1237,16 @@ export default function CvEditorPage() {
 
               {/* ─── Profile ─── */}
               <EditorCard sectionId="profile" title="Profile & contact" icon={<UserRound className="w-4 h-4" />}>
+                <CvPhotoField
+                  image={cv.profileExtras?.profileImage}
+                  defaultSrc={profilePicture.src}
+                  name={cv.name || "Profile"}
+                  showPhoto={activePreset.regionalOptions.showPhoto}
+                  presetName={activePreset.name}
+                  presetCount={presets.length}
+                  onChange={setCvProfileImage}
+                  onToggleShow={(showPhoto) => updatePresetMetadata(activePreset.id, (preset) => ({ ...preset, regionalOptions: { ...preset.regionalOptions, showPhoto } }))}
+                />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <FieldWithHint label="Full Name" value={cv.name || ""} onChange={(v) => updateProfile("name", v || undefined)} />
                   <FieldWithHint label="Title / Role" value={cv.title || ""} onChange={(v) => updateProfile("title", v || undefined)} />

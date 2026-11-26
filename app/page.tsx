@@ -754,6 +754,18 @@ export default function TechDashboardPortfolio() {
     }));
   };
 
+  const updateProfileImage = (
+    image: PortfolioContent["profileData"]["profileImage"],
+  ) => {
+    applyContentUpdate((previous) => {
+      const { profileImage: _previousImage, ...profileData } = previous.profileData;
+      return {
+        ...previous,
+        profileData: image ? { ...profileData, profileImage: image } : profileData,
+      };
+    });
+  };
+
   const updateAboutStat = (
     field: keyof PortfolioContent["aboutStats"],
     value: string,
@@ -1103,6 +1115,7 @@ export default function TechDashboardPortfolio() {
         onChangeExperience={handleExperienceChange}
         onDeleteExperience={handleDeleteExperienceEntry}
         onUpdateProfileField={updateProfileField}
+        onUpdateProfileImage={updateProfileImage}
         onUpdateAboutStat={updateAboutStat}
         onUpdateSystemStatusValue={updateSystemStatusValue}
         onUpdateSystemStatusLabel={updateSystemStatusLabel}

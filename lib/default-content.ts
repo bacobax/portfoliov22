@@ -68,6 +68,11 @@ export interface ProjectCategory {
   projects: Project[]
 }
 
+export interface ProfileImage {
+  url: string
+  alt: string
+}
+
 export interface ProfileData {
   name: string
   title: string
@@ -75,6 +80,8 @@ export interface ProfileData {
   publicBio?: string
   headline?: string
   agentSummary?: string
+  /** Uploaded portrait; the bundled photo is used when absent. */
+  profileImage?: ProfileImage
 }
 
 export interface ContactLink {
@@ -329,6 +336,7 @@ export const portfolioContentSchema = z.object({
     publicBio: z.string().optional(),
     headline: z.string().optional(),
     agentSummary: z.string().optional(),
+    profileImage: z.object({ url: z.string(), alt: z.string() }).optional(),
   }),
   contactData: z
     .object({

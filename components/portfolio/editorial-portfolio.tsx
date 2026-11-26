@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Camera,
   Edit3,
   Database,
   FileText,
@@ -17,6 +18,7 @@ import {
 import profilePicture from "@/app/prof_pic.jpeg";
 import { ColorPicker } from "@/components/color-picker";
 import { EditableText } from "@/components/editable-text";
+import { PROFILE_PHOTO_ACCEPT, useProfilePhotoUpload } from "@/components/use-profile-photo-upload";
 import { SemanticSearch, type QuickPrompt } from "@/components/SemanticSearch";
 import { AiParticleMorph } from "@/components/portfolio/ai-particle-morph";
 import { ParticleMascot } from "@/components/portfolio/particle-mascot";
@@ -95,6 +97,9 @@ type EditorialPortfolioProps = {
   onUpdateProfileField: (
     field: keyof PortfolioContent["profileData"],
     value: string,
+  ) => void;
+  onUpdateProfileImage: (
+    image: PortfolioContent["profileData"]["profileImage"],
   ) => void;
   onUpdateAboutStat: (
     field: keyof PortfolioContent["aboutStats"],
@@ -212,6 +217,13 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [aboutExpanded, setAboutExpanded] = useState(false);
+  const uploadedPortrait = content?.profileData.profileImage;
+  const portraitUpload = useProfilePhotoUpload((url) =>
+    props.onUpdateProfileImage({
+      url,
+      alt: `${cleanLabel(content?.profileData.name || "Profile")} portrait`,
+    }),
+  );
   const [searchOrigin, setSearchOrigin] = useState<{ x: number; y: number } | null>(null);
 
   const projectRecords = useMemo<ProjectRecord[]>(
@@ -880,8 +892,36 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
             <SectionLabel>About + education</SectionLabel>
             <div className="about-education-grid">
               <div className="about-compact-copy">
-                <div className="about-portrait">
-                  <Image src={profilePicture} alt={`${displayName} portrait`} sizes="(max-width: 760px) 96px, 144px" />
+                <div className="about-portrait-column">
+                  <div className="about-portrait">
+                    {uploadedPortrait?.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={uploadedPortrait.url} alt={`${displayName} portrait`} />
+                    ) : (
+                      <Image src={profilePicture} alt={`${displayName} portrait`} sizes="(max-width: 760px) 96px, 144px" />
+                    )}
+                  </div>
+                  {isEditorMode && (
+                    <div className="portrait-editor">
+                      <input
+                        ref={portraitUpload.inputRef}
+                        type="file"
+                        accept={PROFILE_PHOTO_ACCEPT}
+                        hidden
+                        onChange={portraitUpload.onFileChange}
+                      />
+                      <button type="button" onClick={portraitUpload.openPicker} disabled={portraitUpload.isUploading}>
+                        <Camera size={13} aria-hidden="true" />
+                        {portraitUpload.isUploading ? "Uploading…" : "Change photo"}
+                      </button>
+                      {uploadedPortrait && (
+                        <button type="button" onClick={() => props.onUpdateProfileImage(undefined)} disabled={portraitUpload.isUploading}>
+                          Use default
+                        </button>
+                      )}
+                      {portraitUpload.error && <p className="portrait-editor-error" role="alert">{portraitUpload.error}</p>}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <span className="mono">{displayName} / 2026</span>

@@ -320,6 +320,14 @@ body:has(.cv-page.cv-proof) { background: var(--pf-board, #d6d6d4); }
 .cv-proof .cv-option-row small { color: var(--pf-muted); font-size: 13px; }
 .cv-proof .cv-personal-fields { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 12px 14px; border: 1px solid var(--pf-rule); border-radius: 3px; }
 .cv-proof .cv-personal-fields legend { padding: 0 6px; color: var(--pf-ink-2); font-size: 14px; font-weight: 600; text-transform: none; }
+.cv-proof .cv-photo-field { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--pf-rule); }
+.cv-proof .cv-photo-field__preview { width: 88px; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--pf-rule); border-radius: 3px; background: var(--pf-wash); transition: opacity .2s var(--pf-ease); }
+.cv-proof .cv-photo-field__preview[data-hidden] { opacity: .4; }
+.cv-proof .cv-photo-field__preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-proof .cv-photo-field__body { display: grid; gap: 10px; min-width: 0; }
+.cv-proof .cv-photo-field__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cv-proof .cv-photo-field__error { color: var(--pf-red); }
+@media (max-width: 520px) { .cv-proof .cv-photo-field { grid-template-columns: 64px minmax(0, 1fr); } .cv-proof .cv-photo-field__preview { width: 64px; } }
 .cv-proof .cv-personal-fields label { display: flex; align-items: center; gap: 7px; min-height: 36px; font-size: 14px; }
 .cv-proof .cv-personal-fields input { width: 16px; height: 16px; }
 .cv-proof .cv-page-guidance { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 12px 14px; border: 1px solid var(--pf-rule); border-radius: 3px; background: var(--pf-wash); }
