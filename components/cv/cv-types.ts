@@ -69,6 +69,7 @@ export const CV_LAYOUTS: CvLayoutMeta[] = [
   { id: "southern_european", label: "Southern European" },
   { id: "europass_friendly_structured", label: "Europass-Friendly" },
   { id: "post_soviet_local_resume", label: "Post-Soviet Local" },
+  { id: "us_resume", label: "US Résumé" },
 ]
 import type { CvProfileExtras } from "@/lib/cv-content"
 import type { CvContactLink } from "@/lib/cv-contact-links"

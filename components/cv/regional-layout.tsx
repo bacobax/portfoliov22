@@ -346,6 +346,14 @@ const regionalStyles = `
   .regional-cv--british_irish .region-entry__date { grid-column: 2; grid-row: 1; text-align: right; }
   .regional-cv--british_irish .region-entry__content { grid-column: 1; grid-row: 1; }
 
+  .regional-cv--us_resume { --cv-accent:#1f3a5f; }
+  .regional-cv--us_resume .region-header { grid-template-columns: 1fr auto; }
+  .regional-cv--us_resume .region-header__eyebrow, .regional-cv--us_resume .region-portrait { display:none; }
+  .regional-cv--us_resume .region-section > h2 { color: var(--cv-ink); border-bottom-width: 1.5px; }
+  .regional-cv--us_resume .region-entry { grid-template-columns: 1fr auto; }
+  .regional-cv--us_resume .region-entry__date { grid-column: 2; grid-row: 1; text-align: right; }
+  .regional-cv--us_resume .region-entry__content { grid-column: 1; grid-row: 1; }
+
   .regional-cv--germanic_tabular { --cv-accent:#8a1c24; font-family: Arial, sans-serif; }
   .regional-cv--germanic_tabular .region-header h1 { font-size: 22pt; letter-spacing: .01em; }
   .regional-cv--germanic_tabular .region-entry { grid-template-columns: 31mm minmax(0,1fr); gap: 8mm; }

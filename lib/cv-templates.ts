@@ -7,6 +7,7 @@ export const CV_TEMPLATE_IDS = [
   "southern_european",
   "europass_friendly_structured",
   "post_soviet_local_resume",
+  "us_resume",
 ] as const
 
 export type CvLayoutId = (typeof CV_TEMPLATE_IDS)[number]
@@ -20,7 +21,7 @@ export const CV_COUNTRIES = [
   "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Norway",
   "Poland", "Portugal", "Romania", "Russia", "San Marino", "Serbia",
   "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland", "Türkiye",
-  "Ukraine", "United Kingdom", "Vatican City/Holy See",
+  "Ukraine", "United Kingdom", "United States", "Vatican City/Holy See",
 ] as const
 
 export type CvCountry = (typeof CV_COUNTRIES)[number]
@@ -81,6 +82,7 @@ const groups: Record<CvLayoutId, readonly CvCountry[]> = {
     "Slovakia", "Slovenia", "Türkiye", "Ukraine",
   ],
   post_soviet_local_resume: ["Armenia", "Belarus", "Russia"],
+  us_resume: ["United States"],
 }
 
 const options = (
@@ -176,6 +178,16 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     sectionOrder: ["profile", "experience", "education", "skills", "languages", "certs", "projects", "links", "awards", "publications"],
     sidebarSections: ["skills", "languages", "certs", "links"],
   },
+  {
+    id: "us_resume", label: "US Résumé", shortLabel: "United States",
+    countries: groups.us_resume,
+    description: "A one-page-first, ATS-first résumé on US Letter: no photo or personal details, quantified bullets.",
+    accent: "#1f3a5f", pageGuidance: "1 Letter page preferred; 2 maximum",
+    conventions: ["No photo or personal data", "US Letter", "Quantified bullets"],
+    defaultOptions: options(false),
+    sectionOrder: ["profile", "education", "experience", "projects", "skills", "languages", "certs", "awards", "publications", "links"],
+    sidebarSections: [],
+  },
 ] as const
 
 export const CV_TEMPLATE_BY_ID = Object.fromEntries(
@@ -203,7 +215,7 @@ export const COUNTRY_LOCALES: Record<CvCountry, readonly CvLocale[]> = {
   Russia: ["ru", "en"], "San Marino": ["it", "en"], Serbia: ["sr", "en"],
   Slovakia: ["sk", "en"], Slovenia: ["sl", "en"], Spain: ["es", "en"],
   Sweden: ["sv", "en"], Switzerland: ["de", "fr", "it", "en"], Türkiye: ["tr", "en"],
-  Ukraine: ["uk", "en"], "United Kingdom": ["en"], "Vatican City/Holy See": ["it", "en"],
+  Ukraine: ["uk", "en"], "United Kingdom": ["en"], "United States": ["en"], "Vatican City/Holy See": ["it", "en"],
 }
 
 export type TemplateSectionKey =
@@ -272,6 +284,7 @@ export function inferCvCountry(location: string): CvCountry {
   const aliases: Partial<Record<CvCountry, readonly string[]>> = {
     Italy: ["italy", "italia", "cuneo"],
     "United Kingdom": ["united kingdom", "uk", "england", "scotland", "wales", "northern ireland"],
+    "United States": ["united states", "u.s.a."],
     Türkiye: ["türkiye", "turkey"],
     "Vatican City/Holy See": ["vatican", "holy see"],
     Russia: ["russia", "россия"],

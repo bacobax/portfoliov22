@@ -57,7 +57,7 @@
       "required": ["id", "name", "layout", "targetCountry", "documentLanguage", "templateVersion", "regionalOptions", "visible", "design", "content"],
       "properties": {
         "id": { "type": "string", "minLength": 1 }, "name": { "type": "string" },
-        "layout": { "enum": ["british_irish", "germanic_tabular", "nordic_concise", "french_speaking_concise", "dutch_tailored", "southern_european", "europass_friendly_structured", "post_soviet_local_resume"] },
+        "layout": { "enum": ["british_irish", "germanic_tabular", "nordic_concise", "french_speaking_concise", "dutch_tailored", "southern_european", "europass_friendly_structured", "post_soviet_local_resume", "us_resume"] },
         "targetCountry": { "type": "string" }, "documentLanguage": { "type": "string" },
         "templateVersion": { "type": "integer", "minimum": 1 }, "targetRoleOverride": { "type": "string" }, "summaryOverride": { "type": "string" },
         "regionalOptions": { "type": "object" }, "visible": { "type": "boolean" }, "design": { "$ref": "#/$defs/design" },
