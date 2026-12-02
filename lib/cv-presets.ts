@@ -145,7 +145,7 @@ export function createRegionalPreset(input: {
     templateVersion: 1,
     regionalOptions: clone(CV_TEMPLATE_BY_ID[layout].defaultOptions),
     visible: true,
-    design: defaultCvDesign(CV_TEMPLATE_BY_ID[layout].accent),
+    design: { ...defaultCvDesign(CV_TEMPLATE_BY_ID[layout].accent), page: layout === "us_resume" ? "Letter" : "A4" },
     content: applyTemplateStructure(source, layout, input.locale, { templateTitles: true }),
   }
 }
