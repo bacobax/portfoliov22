@@ -6,7 +6,7 @@ import {
   withDefaultCustomColor,
 } from "@/lib/default-content";
 import { loadProjectDocument, loadProjectImage } from "@/lib/cloudinary";
-import { loadContentHub } from "@/lib/content-hub-db";
+import { loadHubPortfolio } from "@/lib/content-hub-db";
 import { getDb } from "@/lib/mongodb";
 import type { Document } from "mongodb";
 
@@ -54,10 +54,10 @@ const hydrateProjectImages = async (
 
 export async function loadPortfolioContent(): Promise<PortfolioContent> {
   try {
-    const hub = await loadContentHub();
-    if (hub) {
+    const hubPortfolio = await loadHubPortfolio();
+    if (hubPortfolio) {
       const hydratedContent = await hydrateProjectImages(
-        hub.portfolio as PersistedPortfolioContent,
+        hubPortfolio as PersistedPortfolioContent,
       );
       return withDefaultCustomColor(hydratedContent);
     }
