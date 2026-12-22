@@ -7,9 +7,11 @@ import { ArrowLeft, PencilLine, Wand2 } from "lucide-react"
 import { CvPrintButton } from "./cv-print-button"
 
 import type { CvData, CvLayoutId } from "./cv-types"
-import { CvDocumentOutput } from "./cv-document-output"
+import { CvDocsToolbar } from "./cv-docs-toolbar"
+import { CvDocumentTitle } from "./cv-document-title"
+import { CvPagedProof, CvPrintCopy, type CvPaginationState } from "./cv-paged-proof"
 import { CvScaleToFit } from "./cv-scale-to-fit"
-
+import { cvDesignSchema, type CvDesign } from "@/lib/cv-document"
 
 export interface PresetView {
   id: string
@@ -46,6 +48,9 @@ export function CvLayoutSwitcher({
   const [activeId, setActiveId] = useState<string>(presets[0]?.id ?? "")
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isSessionLoading, setIsSessionLoading] = useState(true)
+  /** A visitor's text size and page budget, per CV. Only for this visit: never saved. */
+  const [designs, setDesigns] = useState<Record<string, CvDesign>>({})
+  const [pagination, setPagination] = useState<CvPaginationState>({ pageCount: 0, caretPage: null, overflowPx: 0, linePx: 0, oversized: 0, fontPt: 0 })
 
   useEffect(() => {
     ;(async () => {
@@ -65,7 +70,8 @@ export function CvLayoutSwitcher({
 
   if (!active) return <CvEmptyState isAuthenticated={!isSessionLoading && isAuthenticated} />
 
-  const page = active.data.design?.page ?? "A4"
+  const design = designs[active.id] ?? cvDesignSchema.parse(active.data.design ?? {})
+  const data = { ...active.data, design }
 
   return (
     <>
@@ -73,7 +79,7 @@ export function CvLayoutSwitcher({
         <div className="proof-masthead__identity">
           <Link href="/" className="proof-masthead__back"><ArrowLeft size={15} /> Portfolio</Link>
           <h1 className="proof-masthead__name">{active.data.name || "Curriculum vitae"}</h1>
-          <p className="proof-masthead__meta">Curriculum vitae · {page}</p>
+          <p className="proof-masthead__meta">Curriculum vitae · {design.page}</p>
         </div>
 
         {presets.length > 1 && (
@@ -101,13 +107,24 @@ export function CvLayoutSwitcher({
               <Link href="/cv/edit" className="proof-btn proof-btn--quiet"><PencilLine size={16} /> Edit</Link>
             </>
           )}
-          <CvPrintButton className="proof-btn proof-btn--primary" />
+          <CvPrintButton className="proof-btn proof-btn--primary" variant="design" />
         </div>
       </header>
 
-      <CvScaleToFit page={active.data.design?.page} proof>
-        <CvDocumentOutput layout={active.layout} data={active.data} profilePicture={profilePicture} />
+      {/* Keyed by CV so a running or failed "Shrink to fit" never carries over to another one. */}
+      <CvDocsToolbar
+        key={active.id}
+        design={design}
+        pagination={pagination}
+        onDesign={(next) => setDesigns((current) => ({ ...current, [active.id]: next }))}
+      />
+
+      {/* The editor's proof and print copy, so both pages count and print the same way. */}
+      <CvDocumentTitle name={data.name} />
+      <CvScaleToFit page={design.page} proof exact>
+        <CvPagedProof key={active.id} layout={active.layout} data={data} profilePicture={profilePicture} onPagination={setPagination} />
       </CvScaleToFit>
+      <CvPrintCopy layout={active.layout} data={data} profilePicture={profilePicture} />
     </>
   )
 }

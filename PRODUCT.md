@@ -17,7 +17,7 @@ web
 Francesco Bassignana's personal portfolio and career toolkit.
 
 - **Public portfolio** (`/`, `/projects/[categoryId]/[projectSlug]`): shows who Francesco is, what they have built, their experience and education, and how they work, so a recruiter can decide quickly to pursue the profile.
-- **CV system** (`/cv`, `/cv/edit`, `/cv/tailor`): private, versioned CV documents generated from the same canonical content, with regional layouts on screen and an ATS-friendly text-first PDF export, plus AI-assisted tailoring to a job.
+- **CV system** (`/cv`, `/cv/edit`, `/cv/tailor`): private, versioned CV documents generated from the same canonical content, with regional layouts that export to PDF as shown (fit to a page budget) and an ATS-friendly text-first export for tailored CVs, plus AI-assisted tailoring to a job.
 
 Success: a recruiter understands the research-to-production profile within the first screens and acts (CV, contact); Francesco can produce an accurate, tailored, ATS-safe CV from one source of truth.
 

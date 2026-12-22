@@ -174,18 +174,24 @@ async function main() {
     const breaksAfter = live.starts.map((start: { text: string }) => start.text).join("|")
     console.log(`page parity ok at live-design-change: ${live.pageCount} pages${breaksAfter !== breaksBefore ? ", breaks moved" : " (breaks did not move)"}`)
 
-    // The public page still saves the ATS copy.
+    // The public page prints the same designed proof, including a visitor's page fitting.
     await page.goto((process.env.CV_CHECK_URL || "http://localhost:3000/cv/edit").replace(/\/cv\/edit$/, "/cv"))
-    await page.emulateMedia({ media: "print" })
-    const publicPrint = await page.evaluate(() => ({
-      ats: Array.from(document.querySelectorAll('[data-cv-output="ats-print"]')).some((element) => getComputedStyle(element).display !== "none"),
-      visual: Array.from(document.querySelectorAll(".cv-document--visual")).some((element) => getComputedStyle(element).display !== "none"),
-      empty: Boolean(document.querySelector(".proof-empty")),
-    }))
-    await page.emulateMedia({ media: "screen" })
-    if (!publicPrint.empty && (!publicPrint.ats || publicPrint.visual)) throw new Error(`/cv no longer prints the ATS copy: ${JSON.stringify(publicPrint)}`)
-    console.log(publicPrint.empty ? "/cv has no visible CV to print; ATS check skipped" : "/cv still prints the ATS copy")
-
+    if (await page.locator(".proof-empty").count()) console.log("/cv has no visible CV to print; public check skipped")
+    else {
+      const settle = async () => {
+        await page.waitForFunction(() => Number(document.querySelector("[data-cv-page-count]")?.getAttribute("data-cv-page-count")) > 0)
+        await page.waitForTimeout(900)
+      }
+      await settle()
+      const before = await checkParity("public")
+      await page.getByLabel("Fit to").fill(String(Math.max(1, before.pageCount - 1)))
+      const shrink = page.getByRole("button", { name: "Shrink to fit" })
+      if (await shrink.isEnabled()) await shrink.click()
+      await page.waitForTimeout(3000)
+      await settle()
+      const after = await checkParity("public-shrunk")
+      console.log(`/cv prints what it shows: ${before.pageCount} pages, ${after.pageCount} after shrinking`)
+    }
     await page.goto(process.env.CV_CHECK_URL || "http://localhost:3000/cv/edit")
     await page.setViewportSize({ width: 390, height: 844 })
     await page.screenshot({ path: join(output, "editor-mobile.png") })

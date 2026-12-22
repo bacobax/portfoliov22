@@ -22,7 +22,8 @@ export function CvDocsToolbar({ design, pagination, onDesign, onMark }: {
   design: CvDesign
   pagination: CvPaginationState
   onDesign: (design: CvDesign) => void
-  onMark: (kind: "bold" | "italic") => void
+  /** Omitted where the text is read-only, which hides bold and italic. */
+  onMark?: (kind: "bold" | "italic") => void
 }) {
   const targetId = useId()
   const font = clampFont(design.baseFontPt)
@@ -63,10 +64,10 @@ export function CvDocsToolbar({ design, pagination, onDesign, onMark }: {
         <button type="button" className="cv-docs-toolbar__btn" aria-label="Increase text size" disabled={font >= FONT_MAX_PT}
           onMouseDown={keepSelection} onClick={() => setFont(font + FONT_STEP_PT)}>A+</button>
       </div>
-      <div className="cv-docs-toolbar__group" role="group" aria-label="Text style">
+      {onMark && <div className="cv-docs-toolbar__group" role="group" aria-label="Text style">
         <button type="button" className="cv-docs-toolbar__btn" aria-label="Bold" title="Bold (⌘/Ctrl+B)" onMouseDown={keepSelection} onClick={() => onMark("bold")}><Bold size={15} /></button>
         <button type="button" className="cv-docs-toolbar__btn" aria-label="Italic" title="Italic (⌘/Ctrl+I)" onMouseDown={keepSelection} onClick={() => onMark("italic")}><Italic size={15} /></button>
-      </div>
+      </div>}
       <span className="cv-docs-toolbar__pages" aria-live="polite">
         {!measured ? "–" : caretPage ? `Page ${caretPage} of ${pageCount}` : `${pageCount} ${pageCount === 1 ? "page" : "pages"}`}
       </span>
@@ -90,7 +91,7 @@ export function CvDocsToolbar({ design, pagination, onDesign, onMark }: {
         </button>
       </div>
       {renderedFont < READABLE_MIN_PT && <p className="cv-docs-toolbar__note">Below 10 pt is small for ATS screening and readability.</p>}
-      {fitFailed && !fits && <p className="cv-docs-toolbar__note" role="status">Still {pageCount} pages at {FONT_MIN_PT} pt — trim content or spacing.</p>}
+      {fitFailed && !fits && <p className="cv-docs-toolbar__note" role="status">Still {pageCount} pages at {FONT_MIN_PT} pt{onMark ? " — trim content or spacing" : ""}.</p>}
       {oversized > 0 && <p className="cv-docs-toolbar__note">{oversized === 1 ? "One block is" : `${oversized} blocks are`} longer than a page and will split when printed (dashed outline).</p>}
     </div>
   )

@@ -147,6 +147,7 @@ body:has(.cv-page.cv-proof) { background: var(--pf-board, #d6d6d4); }
 .proof-versions__tab:focus-visible { outline-offset: -2px; }
 
 .cv-page.cv-proof > .cv-fit-viewport { flex: 1; padding-top: 44px; }
+.cv-page.cv-proof > .cv-docs-toolbar { top: 0; justify-content: center; margin-top: 18px; border-top: 1px solid var(--pf-rule-strong); text-align: center; }
 .proof-empty { display: grid; justify-items: center; gap: 18px; padding: 120px 24px; color: var(--pf-muted); font-size: 17px; text-align: center; }
 .proof-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
@@ -769,7 +770,7 @@ body:has(.cv-tailor.cv-proof) { background: var(--pf-board, #d6d6d4); }
 
 } /* end @media screen */
 
-/* Proof furniture never prints: the PDF is the ATS layout alone. */
+/* Proof furniture never prints. */
 @media print {
   .proof-crop, .cv-proof-mark { display: none !important; }
 }
