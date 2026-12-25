@@ -8,13 +8,14 @@ export const CV_TEMPLATE_IDS = [
   "europass_friendly_structured",
   "post_soviet_local_resume",
   "us_resume",
+  "canadian_resume",
 ] as const
 
 export type CvLayoutId = (typeof CV_TEMPLATE_IDS)[number]
 
 export const CV_COUNTRIES = [
   "Albania", "Andorra", "Armenia", "Austria", "Azerbaijan", "Belarus",
-  "Belgium", "Bosnia and Herzegovina", "Bulgaria", "Croatia", "Cyprus",
+  "Belgium", "Bosnia and Herzegovina", "Bulgaria", "Canada", "Croatia", "Cyprus",
   "Czechia", "Denmark", "Estonia", "Finland", "France", "Georgia",
   "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Kosovo",
   "Latvia", "Liechtenstein", "Lithuania", "Luxembourg", "Malta", "Moldova",
@@ -58,6 +59,7 @@ export interface CvTemplateDefinition {
   countries: readonly CvCountry[]
   description: string
   accent: string
+  paper: "A4" | "Letter"
   pageGuidance: string
   conventions: readonly string[]
   defaultOptions: CvRegionalOptions
@@ -83,6 +85,7 @@ const groups: Record<CvLayoutId, readonly CvCountry[]> = {
   ],
   post_soviet_local_resume: ["Armenia", "Belarus", "Russia"],
   us_resume: ["United States"],
+  canadian_resume: ["Canada"],
 }
 
 const options = (
@@ -102,7 +105,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "british_irish", label: "British & Irish CV", shortLabel: "UK / Ireland",
     countries: groups.british_irish,
     description: "A direct, ATS-first chronology with a compact profile and achievement-led evidence.",
-    accent: "#183153", pageGuidance: "1–2 A4 pages",
+    accent: "#183153", paper: "A4", pageGuidance: "1–2 A4 pages",
     conventions: ["No photo", "Reverse chronology", "ATS-first"],
     defaultOptions: options(false),
     sectionOrder: ["profile", "skills", "experience", "education", "projects", "languages", "certs", "links", "awards", "publications"],
@@ -112,7 +115,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "germanic_tabular", label: "Germanic Tabular CV", shortLabel: "Germanic",
     countries: groups.germanic_tabular,
     description: "A formal date-and-content grid with exact periods, restrained typography and optional signature.",
-    accent: "#8a1c24", pageGuidance: "1–2 A4 pages",
+    accent: "#8a1c24", paper: "A4", pageGuidance: "1–2 A4 pages",
     conventions: ["Tabular dates", "Optional photo", "Exact periods"],
     defaultOptions: options(true, ["nationality"], true),
     sectionOrder: ["profile", "experience", "education", "skills", "languages", "certs", "projects", "links", "awards", "publications"],
@@ -122,7 +125,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "nordic_concise", label: "Nordic Concise CV", shortLabel: "Nordic",
     countries: groups.nordic_concise,
     description: "Calm, airy and competence-led, with concise results and generous scanning space.",
-    accent: "#0f6c72", pageGuidance: "1–2 A4 pages",
+    accent: "#0f6c72", paper: "A4", pageGuidance: "1–2 A4 pages",
     conventions: ["Competence summary", "Minimal", "Photo optional"],
     defaultOptions: options(false),
     sectionOrder: ["profile", "skills", "experience", "projects", "education", "languages", "certs", "links", "awards", "publications"],
@@ -132,7 +135,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "french_speaking_concise", label: "French-Speaking Concise CV", shortLabel: "Francophone",
     countries: groups.french_speaking_concise,
     description: "A dense, one-page-first composition with a visible target role and skills rail.",
-    accent: "#22577a", pageGuidance: "1 page preferred; 2 when needed",
+    accent: "#22577a", paper: "A4", pageGuidance: "1 page preferred; 2 when needed",
     conventions: ["Skills-led", "Compact", "Target role"],
     defaultOptions: options(false),
     sectionOrder: ["profile", "skills", "experience", "education", "languages", "projects", "certs", "links", "awards", "publications"],
@@ -142,7 +145,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "dutch_tailored", label: "Dutch Tailored CV", shortLabel: "Dutch",
     countries: groups.dutch_tailored,
     description: "A concise, vacancy-tailored layout with a strong profile, keywords and study projects.",
-    accent: "#e05b26", pageGuidance: "1 page preferred; 2 maximum",
+    accent: "#e05b26", paper: "A4", pageGuidance: "1 page preferred; 2 maximum",
     conventions: ["Tailored profile", "Scannable", "Study projects"],
     defaultOptions: options(false),
     sectionOrder: ["profile", "experience", "projects", "education", "skills", "languages", "certs", "links", "awards", "publications"],
@@ -152,7 +155,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "southern_european", label: "Southern European CV", shortLabel: "Southern Europe",
     countries: groups.southern_european,
     description: "A warm, polished structure balancing identity, experience, languages and digital skills.",
-    accent: "#9a3412", pageGuidance: "1–2 A4 pages",
+    accent: "#9a3412", paper: "A4", pageGuidance: "1–2 A4 pages",
     conventions: ["Optional photo", "Languages visible", "Warm accent"],
     defaultOptions: options(false),
     sectionOrder: ["profile", "experience", "projects", "education", "skills", "languages", "certs", "links", "awards", "publications"],
@@ -162,7 +165,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "europass_friendly_structured", label: "Europass-Friendly Structured CV", shortLabel: "Europass-Friendly",
     countries: groups.europass_friendly_structured,
     description: "A transparent, labeled skills-and-experience structure inspired by familiar European conventions.",
-    accent: "#0b5cad", pageGuidance: "Multiple A4 pages when relevant",
+    accent: "#0b5cad", paper: "A4", pageGuidance: "Multiple A4 pages when relevant",
     conventions: ["Structured groups", "CEFR-friendly", "EU mobility"],
     defaultOptions: options(false, ["workAuthorization", "drivingLicences"]),
     sectionOrder: ["profile", "experience", "education", "skills", "languages", "certs", "projects", "awards", "publications", "links"],
@@ -172,7 +175,7 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "post_soviet_local_resume", label: "Post-Soviet Local Résumé", shortLabel: "Post-Soviet",
     countries: groups.post_soviet_local_resume,
     description: "A compact, one-page-first résumé with an immediate target role and exact career periods.",
-    accent: "#2f4858", pageGuidance: "1 page preferred",
+    accent: "#2f4858", paper: "A4", pageGuidance: "1 page preferred",
     conventions: ["Target role", "Optional photo", "Exact dates"],
     defaultOptions: options(true),
     sectionOrder: ["profile", "experience", "education", "skills", "languages", "certs", "projects", "links", "awards", "publications"],
@@ -182,10 +185,20 @@ export const CV_TEMPLATES: readonly CvTemplateDefinition[] = [
     id: "us_resume", label: "US Résumé", shortLabel: "United States",
     countries: groups.us_resume,
     description: "A one-page-first, ATS-first résumé on US Letter: no photo or personal details, quantified bullets.",
-    accent: "#1f3a5f", pageGuidance: "1 Letter page preferred; 2 maximum",
+    accent: "#1f3a5f", paper: "Letter", pageGuidance: "1 Letter page preferred; 2 maximum",
     conventions: ["No photo or personal data", "US Letter", "Quantified bullets"],
     defaultOptions: options(false),
     sectionOrder: ["profile", "education", "experience", "projects", "skills", "languages", "certs", "awards", "publications", "links"],
+    sidebarSections: [],
+  },
+  {
+    id: "canadian_resume", label: "Canadian Résumé", shortLabel: "Canada",
+    countries: groups.canadian_resume,
+    description: "A one-to-two page, ATS-first résumé on US Letter: no photo or personal details, achievement-led bullets, English or Canadian French.",
+    accent: "#a4161a", paper: "Letter", pageGuidance: "1–2 Letter pages (2 is normal for technical roles)",
+    conventions: ["No photo or personal data", "US Letter", "Achievement bullets", "English / Canadian French"],
+    defaultOptions: options(false),
+    sectionOrder: ["profile", "skills", "experience", "projects", "education", "certs", "languages", "awards", "publications", "links"],
     sidebarSections: [],
   },
 ] as const
@@ -202,7 +215,7 @@ export const COUNTRY_LOCALES: Record<CvCountry, readonly CvLocale[]> = {
   Albania: ["sq", "en"], Andorra: ["ca", "en"], Armenia: ["hy", "ru", "en"],
   Austria: ["de", "en"], Azerbaijan: ["az", "en"], Belarus: ["be", "ru", "en"],
   Belgium: ["nl", "fr", "de", "en"], "Bosnia and Herzegovina": ["bs", "hr", "sr", "en"],
-  Bulgaria: ["bg", "en"], Croatia: ["hr", "en"], Cyprus: ["el", "tr", "en"],
+  Bulgaria: ["bg", "en"], Canada: ["en", "fr"], Croatia: ["hr", "en"], Cyprus: ["el", "tr", "en"],
   Czechia: ["cs", "en"], Denmark: ["da", "en"], Estonia: ["et", "en"],
   Finland: ["fi", "sv", "en"], France: ["fr", "en"], Georgia: ["ka", "en"],
   Germany: ["de", "en"], Greece: ["el", "en"], Hungary: ["hu", "en"],
@@ -282,7 +295,10 @@ export function templateForCountry(country: CvCountry): CvLayoutId {
 export function inferCvCountry(location: string): CvCountry {
   const normalized = location.toLocaleLowerCase()
   const aliases: Partial<Record<CvCountry, readonly string[]>> = {
-    Italy: ["italy", "italia", "cuneo"],
+    Italy: ["italy", "italia", "cuneo", "milan", "turin", "trento"],
+    Canada: ["canada", "montreal", "montréal", "toronto", "calgary", "vancouver", "ottawa", "quebec", "québec"],
+    Norway: ["norway", "norge", "oslo", "bergen", "trondheim"],
+    Switzerland: ["switzerland", "schweiz", "suisse", "svizzera", "zurich", "zürich", "geneva", "lausanne", "basel"],
     "United Kingdom": ["united kingdom", "uk", "england", "scotland", "wales", "northern ireland"],
     "United States": ["united states", "u.s.a."],
     Türkiye: ["türkiye", "turkey"],
