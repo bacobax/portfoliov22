@@ -165,7 +165,7 @@ function PersonalDetails({ data }: { data: CvData }) {
     workAuthorization: extras.workAuthorization,
     drivingLicences: extras.drivingLicences.join(", "),
     references: extras.references.map((reference) =>
-      [reference.name, reference.role, reference.organization].filter(Boolean).join(" · "),
+      [reference.name, reference.role, reference.organization, reference.email].filter(Boolean).join(" · "),
     ).join("; "),
   }
   const present = fields.filter((field) => values[field])
