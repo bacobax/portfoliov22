@@ -301,7 +301,7 @@ const regionalStyles = `
   .region-portrait { position: relative; width: 27mm; height: 32mm; overflow: hidden; background: var(--cv-soft); border-radius: var(--cv-photo-radius, 0); }
   .region-portrait img { width: 100%; height: 100%; object-fit: cover; }
   .region-personal { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; padding: 8px 0; border-bottom: 1px solid #d9dee2; font-size: 8pt; }
-  .region-personal div { display: flex; gap: 5px; } .region-personal dt { color: var(--cv-muted); } .region-personal dd { margin: 0; font-weight: 600; }
+  .region-personal div { display: flex; gap: 5px; } .region-personal dt { color: var(--cv-muted); flex: none; } .region-personal dd { margin: 0; font-weight: 600; }
   .region-body { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 16px; }
   .regional-cv--has-sidebar .region-body { grid-template-columns: var(--cv-sidebar-width, 54mm) minmax(0,1fr); }
   .regional-cv--sidebar-right .region-sidebar { grid-column: 2; grid-row: 1; padding-right: 0; padding-left: 13px; border-right: 0; border-left: 1px solid #d9dee2; }
