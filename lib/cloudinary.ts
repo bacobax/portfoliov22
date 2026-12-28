@@ -165,18 +165,47 @@ const normalizeProjectDocument = (response: {
   }
 }
 
-const isNotFoundError = (error: unknown): boolean => {
-  if (!error || typeof error !== "object") {
-    return false
+// The SDK rejects with several shapes: a plain Error, a flat `{ message, http_code }`, or
+// `{ request_options, query_params, error: { message, http_code } }`. `request_options` holds
+// the API key and secret, so nothing but the status and message may leave this function.
+const readCloudinaryError = (error: unknown): { status?: number; message: string } => {
+  const outer = (error && typeof error === "object" ? error : {}) as Record<string, unknown>
+  const source = (
+    outer.error && typeof outer.error === "object" ? outer.error : outer
+  ) as Record<string, unknown>
+
+  const rawMessage = source.message instanceof Error ? source.message.message : source.message
+  let message = typeof error === "string" ? error : typeof rawMessage === "string" ? rawMessage : ""
+  // Authentication failures can quote the key back in the message.
+  for (const secret of [process.env.CLOUDINARY_API_SECRET, process.env.CLOUDINARY_API_KEY]) {
+    if (secret) {
+      message = message.replaceAll(secret, "[redacted]")
+    }
   }
 
-  const candidate = error as { http_code?: number; message?: string }
-  if (candidate.http_code === 404) {
-    return true
+  return {
+    status: typeof source.http_code === "number" ? source.http_code : undefined,
+    message: message || "Unknown error",
   }
-
-  return candidate.message?.toLowerCase().includes("not found") ?? false
 }
+
+/** Log a Cloudinary failure without the raw error object, which contains credentials. */
+export const logCloudinaryError = (context: string, error: unknown, publicId?: string): void => {
+  const { status, message } = readCloudinaryError(error)
+  console.error(context, {
+    ...(status === undefined ? {} : { status }),
+    message,
+    ...(publicId ? { publicId } : {}),
+  })
+}
+
+const isNotFoundError = (error: unknown): boolean => {
+  const { status, message } = readCloudinaryError(error)
+  return status === 404 || message.toLowerCase().includes("not found")
+}
+
+const hasUsableSecureUrl = (asset: { secureUrl?: string }): boolean =>
+  asset.secureUrl?.startsWith("https://") ?? false
 
 export async function uploadProjectImage(
   file: string,
@@ -266,6 +295,12 @@ export async function uploadProjectDocumentBuffer(
 }
 
 export async function loadProjectImage(image: ProjectImage): Promise<ProjectImage | undefined> {
+  // Uploads store the full record, so the admin API (500 calls per hour) is only needed
+  // for records without a URL.
+  if (hasUsableSecureUrl(image)) {
+    return image
+  }
+
   try {
     ensureCloudinaryConfigured()
 
@@ -295,7 +330,7 @@ export async function loadProjectImage(image: ProjectImage): Promise<ProjectImag
       return undefined
     }
 
-    console.error("Failed to load project image from Cloudinary", error)
+    logCloudinaryError("Failed to load project image from Cloudinary", error, image.publicId)
 
     try {
       return {
@@ -311,6 +346,12 @@ export async function loadProjectImage(image: ProjectImage): Promise<ProjectImag
 export async function loadProjectDocument(
   document: ProjectDocument,
 ): Promise<ProjectDocument | undefined> {
+  // Uploads store the full record, so the admin API (500 calls per hour) is only needed
+  // for records without a URL.
+  if (hasUsableSecureUrl(document)) {
+    return document
+  }
+
   try {
     ensureCloudinaryConfigured()
 
@@ -338,7 +379,7 @@ export async function loadProjectDocument(
       return undefined
     }
 
-    console.error("Failed to load project document from Cloudinary", error)
+    logCloudinaryError("Failed to load project document from Cloudinary", error, document.publicId)
 
     try {
       return {

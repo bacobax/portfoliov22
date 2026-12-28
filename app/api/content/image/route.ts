@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
 
-import { uploadProjectImageBuffer } from "@/lib/cloudinary"
+import { logCloudinaryError, uploadProjectImageBuffer } from "@/lib/cloudinary"
 import { SESSION_COOKIE_NAME, validateSession } from "@/lib/session"
 
 const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, image })
   } catch (error) {
     const errorMessage = extractUploadErrorMessage(error)
-    console.error("Failed to upload project image", error)
+    logCloudinaryError("Failed to upload project image", error)
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 })
   }
 }
