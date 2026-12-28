@@ -337,9 +337,20 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
         const rect = element.getBoundingClientRect();
         return rect.top <= y && rect.bottom > y;
       });
+    /* text that changes colour on the seam needs to know where it sits on the screen */
+    const pinned = site.querySelectorAll<HTMLElement>(".nav-links a:not(.btn),.name-mark");
+    const pin = () => {
+      const places = Array.from(pinned, (element) => element.getBoundingClientRect());
+      site.style.setProperty("--pin-w", `${document.documentElement.clientWidth}px`);
+      pinned.forEach((element, index) => {
+        element.style.setProperty("--pin-x", `${-places[index].left}px`);
+        element.style.setProperty("--pin-y", `${-places[index].top}px`);
+      });
+    };
     let ticking = false;
     const update = () => {
       ticking = false;
+      pin();
       const middle = window.innerHeight * 0.5;
       const active = at(sections, middle);
       const activeId = active?.dataset.section ?? active?.id;

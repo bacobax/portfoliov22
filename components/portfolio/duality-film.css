@@ -30,7 +30,11 @@
 .film-edge-blue,.split-blue{background:linear-gradient(rgba(223,232,255,.09) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(223,232,255,.09) 1px,transparent 1px) 0 0/64px 64px,var(--film-blue)}
 /* the seam at rest: right of it orange, left of it blue, a thin cream line between */
 .split-field{position:fixed;inset:0;z-index:0} /* must stay hit-testable: the mascot reads its colour */
-.split-field i{position:absolute;inset:0}
+.split-field i{position:absolute;inset:0 0 auto;height:130vh;height:130svh}
+/* measured on the small screen height, like the film, then carried on below it: the line must not
+   move when a phone's address bar folds away */
+.split-field .split-blue{clip-path:polygon(0 0,calc(50% + var(--k) - 1.2px) 0,calc(50% - 1.6*var(--k) - 1.2px) 100%,0 100%)}
+.split-field .split-line{clip-path:polygon(0 0,calc(50% + var(--k) + 1.2px) 0,calc(50% - 1.6*var(--k) + 1.2px) 100%,0 100%)}
 .split-blue{clip-path:polygon(0 0,calc(50% + var(--k) - 1.2px) 0,calc(50% - var(--k) - 1.2px) 100%,0 100%)}
 .split-line{clip-path:polygon(0 0,calc(50% + var(--k) + 1.2px) 0,calc(50% - var(--k) + 1.2px) 100%,0 100%)}
 .film-canvas{z-index:1;opacity:var(--film-in,0);transition:opacity .3s var(--ease)}
@@ -93,7 +97,7 @@
 .editorial-site[data-film="hero"]:not(.menu-open) .nav,.editorial-site[data-film="hero"]:not(.menu-open) .nav.scrolled{background:none;box-shadow:none;backdrop-filter:none;color:var(--film-bark)}
 .editorial-site[data-film="hero"]:not(.menu-open) .brand{color:var(--film-ice)}
 .editorial-site[data-film="hero"] .nav-links a:not(.btn){
-  color:transparent;background:linear-gradient(90deg,var(--film-ice) var(--film-nav-split,66.4%),var(--film-bark) 0) fixed;
+  color:transparent;background:linear-gradient(90deg,var(--film-ice) var(--film-nav-split,66.4%),var(--film-bark) 0) var(--pin-x,0px) 0/var(--pin-w,100vw) 100% no-repeat;
   -webkit-background-clip:text;background-clip:text
 }
 .editorial-site[data-film="hero"] .nav-links a:not(.btn)::after{background:var(--film-bark)}

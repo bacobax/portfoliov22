@@ -100,11 +100,12 @@
 .contact-legal{margin-top:22px;color:var(--soft)}
 .recruiter-portfolio .contact-me{padding-bottom:clamp(20px,4vh,40px);position:relative;z-index:2;min-height:100vh;min-height:100svh;display:flex}
 .contact-me>.wrap{width:100%;display:flex;flex-direction:column;justify-content:space-between}
-/* one word, two colours: the gradient is pinned to the screen, exactly on the seam */
+/* one word, two colours, split exactly on the seam. --pin-* come from the scroll handler:
+   background-attachment:fixed would do this alone, but iOS Safari does not honour it */
 .name-mark{
   margin-top:clamp(40px,9vh,100px);font-weight:800;font-size:min(17.2vw,17rem);line-height:.95;letter-spacing:-.055em;white-space:nowrap;
   text-align:center;padding-bottom:.08em;user-select:none;color:transparent;
-  background:linear-gradient(var(--tilt),var(--film-ice) 50%,var(--film-bark) 50%) fixed;-webkit-background-clip:text;background-clip:text
+  background:linear-gradient(var(--tilt),var(--film-ice) 50%,var(--film-bark) 50%) var(--pin-x,0px) calc(var(--pin-y,0px) - 100svh)/var(--pin-w,100vw) 300svh no-repeat;-webkit-background-clip:text;background-clip:text
 }
 
 /* menu, rail and buttons take the colour of whatever is behind them */
@@ -112,13 +113,13 @@
 .recruiter-portfolio .nav-links .btn{font-size:.95rem;padding:.6em 1.2em}
 .workflow-heading h2 span{display:block}
 .recruiter-portfolio[data-film=""]:not(.menu-open) .nav.scrolled,
-.recruiter-portfolio[data-film="reading"]:not(.menu-open) .nav.scrolled{box-shadow:none;backdrop-filter:none;color:var(--film-bark);background:linear-gradient(var(--tilt),var(--film-blue) 50%,var(--film-orange) 50%) fixed}
+.recruiter-portfolio[data-film="reading"]:not(.menu-open) .nav.scrolled{box-shadow:none;backdrop-filter:none;color:var(--film-bark);background:linear-gradient(var(--tilt),var(--film-blue) 50%,var(--film-orange) 50%) 0 0/100% 100svh no-repeat}
 .recruiter-portfolio[data-film]:not([data-film="hero"]):not([data-film="playing"]):not(.menu-open)[data-nav="orange"] .nav.scrolled{background:var(--film-orange);color:var(--film-bark)}
 .recruiter-portfolio[data-film]:not([data-film="hero"]):not([data-film="playing"]):not(.menu-open)[data-nav="blue"] .nav.scrolled{background:var(--film-blue);color:var(--film-ice)}
 .recruiter-portfolio:is([data-film=""],[data-film="reading"]):not(.menu-open)[data-nav="split"] .brand{color:var(--film-ice)}
 .recruiter-portfolio:not([data-film="hero"]):is([data-nav="orange"],[data-nav="split"]) .nav .btn{background:var(--film-bark);color:#ffe9d2}
 .recruiter-portfolio:is([data-film=""],[data-film="reading"])[data-nav="split"] .nav-links a:not(.btn){
-  color:transparent;background:linear-gradient(90deg,var(--film-ice) var(--film-nav-split,calc(50% + var(--k)*.93)),var(--film-bark) 0) fixed;-webkit-background-clip:text;background-clip:text
+  color:transparent;background:linear-gradient(90deg,var(--film-ice) var(--film-nav-split,calc(50% + var(--k)*.93)),var(--film-bark) 0) var(--pin-x,0px) 0/var(--pin-w,100vw) 100% no-repeat;-webkit-background-clip:text;background-clip:text
 }
 .recruiter-portfolio:is([data-film=""],[data-film="reading"])[data-nav="split"] .nav-links a:not(.btn)::after{background:var(--film-bark)}
 .recruiter-portfolio .section-progress{transition:color .3s}
