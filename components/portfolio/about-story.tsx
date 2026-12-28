@@ -20,7 +20,7 @@ const STORY: Chapter[] = [
     knob: 12,
     kick: "( chapter 01 · the student )",
     h: "University of Trento",
-    p: "I am a master's student in Artificial Intelligence Systems at the University of Trento, strengthening the problem-solving and communication skills I bring to every project.",
+    p: "I hold a master's degree in Artificial Intelligence Systems from the University of Trento, where I strengthened the problem-solving and communication skills I bring to every project.",
     panel: "orbit",
   },
   {
@@ -28,7 +28,7 @@ const STORY: Chapter[] = [
     knob: 85,
     kick: "( chapter 02 · the builder )",
     h: "Systems, not just models",
-    p: "My master's work has given me extensive experience designing and building AI systems and models end to end — from data and evaluation to something that actually runs.",
+    p: "My master's work gave me extensive experience designing and building AI systems and models end to end — from data and evaluation to something that actually runs.",
     panel: "flow",
   },
   {

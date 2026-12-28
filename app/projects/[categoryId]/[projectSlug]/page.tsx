@@ -135,7 +135,7 @@ export default async function ProjectPage({
         ) : null}
 
         <footer className="wrap project-detail-footer">
-          <Link href={`/?theme=${activeTheme}#projects`}>← More projects</Link>
+          <Link href={`/?theme=${activeTheme}#work`}>← More projects</Link>
         </footer>
       </main>
     </div>

@@ -23,7 +23,7 @@ Success: a recruiter understands the research-to-production profile within the f
 
 ## Positioning
 
-Research first, shipping proven. A master's student in Artificial Intelligence Systems (University of Trento) who understands and derives the theory behind state-of-the-art work and then builds systems that actually run, end to end, from data and evaluation to deployment. Research interests: reinforcement learning, audio and music signal processing, image processing, and generative AI for images.
+Research first, shipping proven. A master's graduate in Artificial Intelligence Systems (University of Trento) who understands and derives the theory behind state-of-the-art work and then builds systems that actually run, end to end, from data and evaluation to deployment. Research interests: reinforcement learning, audio and music signal processing, image processing, and generative AI for images.
 
 Supporting proof, not the headline: Francesco uses AI coding agents (Claude Code, Codex) throughout development for planning, implementation, debugging, and review, while architecture, judgment, validation, and the final quality bar stay Francesco's.
 

@@ -188,6 +188,12 @@
 .portfolio-skeleton-links { display:flex; align-items:center; gap:26px; }
 .portfolio-skeleton-links .app-skeleton-block { width:54px; height:14px; }
 .portfolio-skeleton-hero { min-height:570px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); gap:clamp(32px,6vw,96px); align-items:center; padding:clamp(64px,9vw,128px) clamp(24px,7vw,110px) 72px; }
+.portfolio-loading-skeleton .portfolio-skeleton-nav { position:absolute; inset:0 0 auto; z-index:1; border:0; }
+/* same split as the hero that replaces it */
+.portfolio-loading-skeleton .portfolio-skeleton-hero { min-height:100svh; background:linear-gradient(98deg,#1a2f6b 62%,#ea9254 62.1%); }
+.portfolio-loading-skeleton :is(.portfolio-skeleton-hero,.portfolio-skeleton-nav) .app-skeleton-block { background-color:rgba(230,237,255,.16); }
+.portfolio-loading-skeleton :is(.portfolio-skeleton-links .app-skeleton-block,.portfolio-skeleton-visual) { background-color:rgba(44,23,17,.14)!important; }
+@media (max-aspect-ratio:9/10) { .portfolio-loading-skeleton .portfolio-skeleton-hero { background:linear-gradient(172deg,#1a2f6b 64%,#ea9254 64.2%); } }
 .portfolio-skeleton-copy { display:grid; gap:15px; }
 .portfolio-skeleton-eyebrow { width:230px; height:13px; margin-bottom:22px; }
 .portfolio-skeleton-title { width:min(680px,100%); height:clamp(52px,7vw,94px); }

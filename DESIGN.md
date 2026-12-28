@@ -147,6 +147,8 @@ A user-tinted paper and ink pair with a near-black night room, plus one signal c
 ### Named Rules
 **The One Field Rule.** The background belongs to the whole site, not to a section or card. Dark sections are declared with `data-editorial-theme="dark"`, and the site swaps `--bg`, `--fg`, and `--rule` together. Never paint a section its own background.
 
+*One exception:* the hero and the duality film (`duality-film.tsx`) paint their own fixed split, Film Blue `#1a2f6b` against Film Orange `#ea9254`, joined along one slanted edge. Blue means research and machine learning, orange means software and agents. These two hues ignore the theme picker. Outside the film they appear only in Work, as each column's dot, illustration tile, project type and row hover.
+
 **The Signal Dot Rule.** The signal colour appears at dot, line, or underline scale only (5 to 15px dots, 2 to 6px bars, a 0.09em underline). If it covers an area larger than a button, it is wrong.
 
 **The Any-Hue Rule.** The paper hue is editor-chosen. Never hard-code a new colour that only works with periwinkle or blue; derive from `--paper`, `--ink`, `--fg`, `--bg`, and `--rule`.

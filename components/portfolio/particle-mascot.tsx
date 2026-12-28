@@ -298,14 +298,16 @@ export function ParticleMascot({
 
       /* float bob + pointer-follow, both eased like the mock's render loop */
       const bob = Math.sin(seconds * 0.8) * 0.12 * unit;
+      /* a very small anchor size means "stay in the gap between two columns" */
+      const inGap = mobile || width <= 760 ? 0 : clamp((0.055 - state.s) / 0.025, 0, 1);
       let targetX =
-        width * 0.5 + ax * 0.86 * (width * 0.5) + pointer.x * 0.78 * unit;
+        width * 0.5 + ax * 0.86 * (width * 0.5) + pointer.x * lerp(0.78, 0.04, inGap) * unit;
       let targetY =
         height * 0.5 -
         ay * 0.8 * (height * 0.5) +
         bob -
         pointer.y * 0.68 * unit;
-      let targetScale = mobile ? 0.48 : 0.36;
+      let targetScale = lerp(mobile ? 0.48 : 0.36, clamp((width * 0.021) / unit, 0.12, 0.36), inGap);
 
       /* parallax lag: the puppet trails the scroll, then eases back */
       if (!inSearchPose) {

@@ -543,7 +543,7 @@ export const defaultContent: PortfolioContent = {
     title: "AI + FULL-STACK ENGINEER",
     bio: "I build scalable software with modern web technologies and cloud infrastructure. My work includes frontend development, backend systems, and performance optimization.",
     publicBio:
-      "I am an AI Systems master’s student working on generative models, computer vision, and full-stack software.",
+      "I hold a master’s degree in AI Systems and work on generative models, computer vision, and full-stack software.",
     headline: "I build AI systems and full-stack software.",
     agentSummary:
       "I use Claude Code and Codex for planning, implementation, debugging, and review.",

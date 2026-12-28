@@ -21,6 +21,7 @@ import { EditableText } from "@/components/editable-text";
 import { PROFILE_PHOTO_ACCEPT, useProfilePhotoUpload } from "@/components/use-profile-photo-upload";
 import { SemanticSearch, type QuickPrompt } from "@/components/SemanticSearch";
 import { AiParticleMorph } from "@/components/portfolio/ai-particle-morph";
+import { DualityFilm } from "@/components/portfolio/duality-film";
 import { ParticleMascot } from "@/components/portfolio/particle-mascot";
 import { PortfolioLoadingSkeleton } from "@/components/loading-states";
 import type {
@@ -31,6 +32,7 @@ import type {
   ThemeColor,
 } from "@/lib/default-content";
 import { toProjectSlug } from "@/lib/project-path";
+import { compareProjects, projectLabel, projectSide, type ProjectSide } from "@/lib/project-sides";
 import type { ThemeMode } from "@/lib/theme";
 
 import "./editorial-portfolio.css";
@@ -39,18 +41,41 @@ const DEFAULT_HEADLINE = "I build AI systems and full-stack software.";
 const DEFAULT_AGENT_SUMMARY =
   "I use Claude Code and Codex for planning, implementation, debugging, and review.";
 
-const FEATURED_TITLE_FALLBACKS = [
-  "prompt engineering thesis",
-  "few shots clip adaptation",
-  "asn smart buisness landing page",
-] as const;
-
 const WORKFLOW_STEPS = [
   { number: "01", title: "Inspect", copy: "Review the codebase, constraints, and risks." },
   { number: "02", title: "Plan", copy: "Select an approach and define acceptance criteria." },
   { number: "03", title: "Build", copy: "Implement the solution in reviewable changes." },
   { number: "04", title: "Verify", copy: "Run tests and review the result." },
 ] as const;
+
+/* dark clay particles: the hero figure sits on the film's orange, whatever the theme colour is */
+const HERO_PARTICLES: ThemeColor = { h: 13, s: 44, l: 12 };
+
+const PROJECT_GROUPS: Array<{ side: ProjectSide; label: string }> = [
+  { side: "research", label: "Research and machine learning" },
+  { side: "software", label: "Software and agents" },
+];
+const PROJECTS_PER_GROUP = 4;
+
+/* a song with a gap being filled in, and a friendly agent waiting for messages */
+const WaveformArt = () => (
+  <svg viewBox="0 0 320 160">
+    <g fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round">
+      <path d="M40 66v28M58 52v56M76 34v92M94 56v48M112 42v76M208 48v64M226 30v100M244 54v52M262 40v80M280 64v32" />
+      <path d="M130 72v16M146 74v12M162 73v14M178 74v12M192 72v16" stroke="#f4f1e8" />
+    </g>
+  </svg>
+);
+const RobotArt = () => (
+  <svg viewBox="0 0 320 160">
+    <path d="M160 22v20" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="160" cy="20" r="8" fill="currentColor" />
+    <rect x="104" y="42" width="112" height="88" rx="26" fill="currentColor" />
+    <circle cx="140" cy="86" r="9" fill="#ffd08a" />
+    <circle cx="180" cy="86" r="9" fill="#ffd08a" />
+    <path d="M40 86h50M230 86h50" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 14" />
+  </svg>
+);
 
 const PORTFOLIO_SECTIONS = [
   { id: "top", label: "Introduction" },
@@ -126,13 +151,6 @@ type ProjectRecord = {
 
 const cleanLabel = (value: string) =>
   value.replaceAll("_", " ").replace(/\s+/g, " ").trim();
-
-const normalizedTitle = (value: string) => cleanLabel(value).toLowerCase();
-
-const shortSummary = (record: ProjectRecord) => {
-  const words = record.project.description.replace(/\s+/g, " ").trim().split(" ");
-  return `${words.slice(0, 26).join(" ")}${words.length > 26 ? "…" : ""}`;
-};
 
 const experienceSummary = (entry: ExperienceEntry) => {
   const sentences = entry.description.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/);
@@ -242,29 +260,27 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
     [content, isEditorMode],
   );
 
-  const featuredProjects = useMemo(() => {
-    const ranked = projectRecords
-      .filter((record) => record.project.featuredRank)
-      .sort(
-        (first, second) =>
-          (first.project.featuredRank ?? 4) - (second.project.featuredRank ?? 4),
-      );
-    const fallbacks = FEATURED_TITLE_FALLBACKS.flatMap((title) => {
-      const match = projectRecords.find(
-        (record) => normalizedTitle(record.project.title) === title,
-      );
-      return match ? [match] : [];
-    });
-    const merged = [...ranked];
-    for (const record of fallbacks) {
-      if (!merged.includes(record)) merged.push(record);
-    }
-    for (const record of projectRecords) {
-      if (merged.length >= 3) break;
-      if (!merged.includes(record)) merged.push(record);
-    }
-    return merged.slice(0, 3);
-  }, [projectRecords]);
+  const projectGroups = useMemo(
+    () =>
+      PROJECT_GROUPS.map((group) => ({
+        ...group,
+        records: projectRecords
+          .filter((record) => projectSide(record.categoryId, record.project.title) === group.side)
+          .sort((first, second) => compareProjects(first.project, second.project)),
+      })),
+    [projectRecords],
+  );
+
+  const projectLinks = useMemo(
+    () =>
+      Object.fromEntries(
+        projectRecords.map((record) => {
+          const slug = toProjectSlug(record.project.title);
+          return [slug, `/projects/${record.categoryId}/${slug}?theme=${theme}`];
+        }),
+      ),
+    [projectRecords, theme],
+  );
 
   const orderedExperience = useMemo(
     () =>
@@ -329,7 +345,7 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
   useEffect(() => {
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>("[data-editorial-theme]"),
-    );
+    ).reverse(); // Work slides over the end of the film: the later section is the one on top
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -338,7 +354,8 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
         const rect = section.getBoundingClientRect();
         return rect.top <= middle && rect.bottom >= middle;
       });
-      if (active?.id) setActiveSection(active.id);
+      const activeId = active?.dataset.section ?? active?.id;
+      if (activeId) setActiveSection(activeId);
       setDarkSection(active?.dataset.editorialTheme === "dark");
     };
     const onScroll = () => {
@@ -493,185 +510,127 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
           </div>
         )}
 
-        <section
-          className="hero recruiter-hero"
-          id="top"
-          data-editorial-theme="light"
-          data-mascot='{"x":0.95,"y":0.4,"s":0.08,"w":0.08}'
-        >
-          <div className="wrap recruiter-hero-grid">
-            <div className="hero-positioning">
-              <p className="mono eyebrow">
-                {isEditorMode ? (
-                  <>
-                    <EditableText
-                      as="span"
-                      value={profileName}
-                      onChange={(value) => props.onUpdateProfileField("name", value)}
-                      isEditorMode
-                      className="editable-field"
-                    />
-                    {" · "}
-                    <EditableText
-                      as="span"
-                      value={content?.profileData.title || "AI + FULL-STACK ENGINEER"}
-                      onChange={(value) => props.onUpdateProfileField("title", value)}
-                      isEditorMode
-                      className="editable-field"
-                    />
-                  </>
-                ) : (
-                  `${displayName} · AI + FULL-STACK ENGINEER`
-                )}
-              </p>
-              <h1>
-                <EditableText
-                  as="span"
-                  value={headline}
-                  onChange={(value) => props.onUpdateProfileField("headline", value)}
-                  isEditorMode={isEditorMode}
-                  className="editable-field"
-                />
-              </h1>
-              <div className="hero-agent-copy">
-                <EditableText
-                  value={agentSummary}
-                  onChange={(value) => props.onUpdateProfileField("agentSummary", value)}
-                  isEditorMode={isEditorMode}
-                  multiline
-                  className="editable-field"
-                />
-              </div>
-              <div className="hero-actions">
-                <a className="btn" href="#work">View selected work <span className="arr">→</span></a>
-                <Link className="btn btn-ghost" href="/cv"><FileText size={17} /> Open CV</Link>
-              </div>
-            </div>
-
+        <DualityFilm
+          links={projectLinks}
+          plain={isEditorMode}
+          figure={
             <figure
-              className="ai-morph-stage hero-morph"
+              className="ai-morph-stage"
               aria-label="Particle field morphing between Claude Code and Codex"
             >
-              <AiParticleMorph themeColor={props.accentColor} />
-              <div className="hero-tool-key mono" aria-hidden="true">
-                <span>Daily tools</span>
-                <b>Claude Code</b>
-                <i />
-                <b>Codex</b>
-              </div>
+              <AiParticleMorph themeColor={HERO_PARTICLES} />
             </figure>
+          }
+        >
+          <p className="film-hero-name">
+            {isEditorMode ? (
+              <>
+                <EditableText
+                  as="span"
+                  value={profileName}
+                  onChange={(value) => props.onUpdateProfileField("name", value)}
+                  isEditorMode
+                  className="editable-field"
+                />
+                {" · "}
+                <EditableText
+                  as="span"
+                  value={content?.profileData.title || "AI + FULL-STACK ENGINEER"}
+                  onChange={(value) => props.onUpdateProfileField("title", value)}
+                  isEditorMode
+                  className="editable-field"
+                />
+              </>
+            ) : (
+              `${displayName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}, AI and full-stack engineer`
+            )}
+          </p>
+          <h1>
+            <EditableText
+              as="span"
+              value={headline}
+              onChange={(value) => props.onUpdateProfileField("headline", value)}
+              isEditorMode={isEditorMode}
+              className="editable-field"
+            />
+          </h1>
+          <div className="hero-agent-copy">
+            <EditableText
+              value={agentSummary}
+              onChange={(value) => props.onUpdateProfileField("agentSummary", value)}
+              isEditorMode={isEditorMode}
+              multiline
+              className="editable-field"
+            />
           </div>
-
-          <div className="hero-proof-rail">
-            <div className="wrap">
-              <span><b>AI Systems</b> MSc candidate</span>
-              <span><b>Research intern</b> ÉTS Montréal</span>
-              <span><b>{projectCount}</b> projects</span>
-            </div>
+          <div className="hero-actions">
+            <a className="btn" href="#work">View selected work <span className="arr">→</span></a>
+            <Link className="btn btn-ghost" href="/cv"><FileText size={17} /> Open CV</Link>
           </div>
-        </section>
+          <p className="film-hero-facts">
+            <span>MSc in AI Systems</span>
+            <span>Research intern, ÉTS Montréal</span>
+            <span>{projectCount} projects</span>
+          </p>
+        </DualityFilm>
 
         <section
           className="sec featured-work"
           id="work"
           data-editorial-theme="dark"
-          data-mascot='{"x":0.9,"y":-0.56,"s":0.08,"w":0.35}'
+          data-mascot='{"x":0,"y":-0.5,"s":0.03,"w":0.35}'
         >
           <div className="wrap">
-            <SectionLabel>Selected work</SectionLabel>
-            <div className="section-intro compact">
-              <h2 className="h2">Selected projects.</h2>
-              <p>Three projects in AI-assisted software engineering, applied research, and production software.</p>
+            <h2 className="work-title">Selected projects.</h2>
+
+            <div className="project-groups">
+              {projectGroups.map((group) => (
+                <div className={`project-group ${group.side}`} key={group.side}>
+                  <h3>{group.label}</h3>
+                  <div className="project-shot" aria-hidden="true">
+                    {group.side === "research" ? <WaveformArt /> : <RobotArt />}
+                  </div>
+                  <ul>
+                    {group.records
+                      .slice(0, showAllProjects || isEditorMode ? undefined : PROJECTS_PER_GROUP)
+                      .map((record, index) => {
+                        const label = projectLabel(record.project.title);
+                        return (
+                          <li
+                            className={index >= PROJECTS_PER_GROUP ? "project-extra" : undefined}
+                            key={`${record.categoryId}-${record.project.title}`}
+                          >
+                            <Link href={projectLinks[toProjectSlug(record.project.title)]}>
+                              <b>{label?.name ?? cleanLabel(record.project.title)}</b>
+                              <span>{label?.kind ?? cleanLabel(record.categoryName)}</span>
+                            </Link>
+                            {isEditorMode && (
+                              <div className="editor-row-actions">
+                                <button type="button" onClick={() => props.onEditProject(record.categoryIndex, record.projectIndex)}>
+                                  <Edit3 size={13} /> Edit
+                                </button>
+                                <button type="button" onClick={() => props.onDeleteProject(record.categoryIndex, record.projectIndex)}>
+                                  <Trash2 size={13} /> Delete
+                                </button>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </div>
+              ))}
             </div>
 
-            <div className="featured-project-grid">
-              {featuredProjects.map((record, index) => {
-                const detailHref = `/projects/${record.categoryId}/${toProjectSlug(record.project.title)}?theme=${theme}`;
-                const harmonicMetric = Object.entries(record.project.metrics).find(([key]) =>
-                  key.toLowerCase().includes("harmonic"),
-                );
-                const imageUrl = record.project.image?.secureUrl ?? record.project.image?.url;
-
-                return (
-                  <article className="featured-project" key={`${record.categoryId}-${record.project.title}`}>
-                    <div className="featured-project-media">
-                      {imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={imageUrl} alt="" />
-                      ) : (
-                        <div className="featured-project-mark" aria-hidden="true">
-                          <span>{String(index + 1).padStart(2, "0")}</span>
-                          <i />
-                        </div>
-                      )}
-                      <span className="featured-project-status mono">
-                        {cleanLabel(record.categoryName)} · {record.project.status}
-                      </span>
-                    </div>
-                    <div className="featured-project-copy">
-                      <span className="mono">0{index + 1} / featured</span>
-                      <h3>{cleanLabel(record.project.title)}</h3>
-                      <p>{shortSummary(record)}</p>
-                      {harmonicMetric && (
-                        <div className="featured-metric">
-                          <b>{harmonicMetric[1]}</b>
-                          <span>{cleanLabel(harmonicMetric[0])}</span>
-                        </div>
-                      )}
-                      <div className="featured-project-links">
-                        <Link href={detailHref}>View project <span>↗</span></Link>
-                        {record.project.githubUrl && (
-                          <a href={record.project.githubUrl} target="_blank" rel="noreferrer">Repository ↗</a>
-                        )}
-                        {record.project.projectUrl && (
-                          <a href={record.project.projectUrl} target="_blank" rel="noreferrer">Live site ↗</a>
-                        )}
-                      </div>
-                      {isEditorMode && (
-                        <div className="editor-row-actions">
-                          <button type="button" onClick={() => props.onEditProject(record.categoryIndex, record.projectIndex)}>
-                            <Edit3 size={13} /> Edit
-                          </button>
-                          <button type="button" onClick={() => props.onDeleteProject(record.categoryIndex, record.projectIndex)}>
-                            <Trash2 size={13} /> Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              className="browse-projects"
-              aria-expanded={showAllProjects}
-              aria-controls="all-projects"
-              onClick={() => setShowAllProjects((visible) => !visible)}
-            >
-              <span>{showAllProjects ? "Hide project index" : `Browse all ${projectCount}`}</span>
-              <span className="mono">{showAllProjects ? "↑" : "↓"}</span>
-            </button>
-
-            {showAllProjects && (
-              <div className="project-index" id="all-projects">
-                {projectRecords.map((record, index) => (
-                  <article key={`${record.categoryId}-${record.project.title}-index`}>
-                    <span className="mono">{String(index + 1).padStart(2, "0")}</span>
-                    <Link href={`/projects/${record.categoryId}/${toProjectSlug(record.project.title)}?theme=${theme}`}>
-                      {cleanLabel(record.project.title)}
-                    </Link>
-                    <span className="mono">{record.project.status}</span>
-                    {isEditorMode && (
-                      <div className="project-index-actions">
-                        <button type="button" onClick={() => props.onEditProject(record.categoryIndex, record.projectIndex)}>Edit</button>
-                        <button type="button" onClick={() => props.onDeleteProject(record.categoryIndex, record.projectIndex)}>Delete</button>
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </div>
+            {!isEditorMode && projectGroups.some((group) => group.records.length > PROJECTS_PER_GROUP) && (
+              <button
+                type="button"
+                className="browse-projects"
+                aria-expanded={showAllProjects}
+                onClick={() => setShowAllProjects((visible) => !visible)}
+              >
+                {showAllProjects ? "Show fewer projects" : `Show all ${projectCount} projects`}
+              </button>
             )}
 
             {isEditorMode && content && (
