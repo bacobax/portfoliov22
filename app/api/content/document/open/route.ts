@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getProjectDocumentSignedDownloadUrl } from "@/lib/cloudinary"
+import { getProjectDocumentSignedDownloadUrl, logCloudinaryError } from "@/lib/cloudinary"
 import type { ProjectDocument } from "@/lib/default-content"
 
 export const runtime = "nodejs"
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     const signedDownloadUrl = getProjectDocumentSignedDownloadUrl(document)
     return NextResponse.redirect(signedDownloadUrl, { status: 302 })
   } catch (error) {
-    console.error("Failed to generate signed PDF URL", error)
+    logCloudinaryError("Failed to generate signed PDF URL", error, publicId)
     return NextResponse.json({ success: false, error: "Failed to open PDF" }, { status: 500 })
   }
 }

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
 
-import { uploadProjectDocumentBuffer } from "@/lib/cloudinary"
+import { logCloudinaryError, uploadProjectDocumentBuffer } from "@/lib/cloudinary"
 import { SESSION_COOKIE_NAME, validateSession } from "@/lib/session"
 
 const MAX_FILE_SIZE_BYTES = 12 * 1024 * 1024
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, document })
   } catch (error) {
     const errorMessage = extractUploadErrorMessage(error)
-    console.error("Failed to upload project PDF", error)
+    logCloudinaryError("Failed to upload project PDF", error)
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 })
   }
 }
