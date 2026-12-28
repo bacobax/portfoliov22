@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, Github } from "lucide-react";
 
 import { loadPortfolioContent } from "@/lib/portfolio-content";
+import { RobotArt, WaveformArt } from "@/components/portfolio/side-art";
 import { toProjectSlug } from "@/lib/project-path";
+import { projectLabel, projectSide } from "@/lib/project-sides";
+import { tidyCase } from "@/lib/profile-sides";
 import "@/components/portfolio/editorial-portfolio.css";
 
 type ProjectPageParams = {
@@ -34,13 +37,10 @@ const findProject = async ({ categoryId, projectSlug }: ProjectPageParams) => {
 
 export default async function ProjectPage({
   params,
-  searchParams,
 }: {
   params: Promise<ProjectPageParams>;
-  searchParams: Promise<{ theme?: string }>;
 }) {
   const resolvedParams = await params;
-  const resolvedSearchParams = await searchParams;
   const data = await findProject(resolvedParams);
 
   if (!data) {
@@ -48,7 +48,8 @@ export default async function ProjectPage({
   }
 
   const { category, project } = data;
-  const activeTheme = resolvedSearchParams.theme === "light" ? "light" : "dark";
+  const research = projectSide(category.id, project.title) === "research";
+  const name = projectLabel(project.title)?.name ?? tidyCase(project.title);
   const metricEntries = Object.entries(project.metrics);
   const openDocumentHref = project.document
     ? `/api/content/document/open?publicId=${encodeURIComponent(project.document.publicId)}&format=${encodeURIComponent(project.document.format)}&resourceType=${encodeURIComponent(project.document.resourceType)}`
@@ -56,22 +57,19 @@ export default async function ProjectPage({
 
   return (
     <div
-      className={`editorial-site project-detail-site editorial-dark ${activeTheme === "light" ? "editorial-soft" : ""}`}
+      className={`editorial-site project-detail-site side-${research ? "blue" : "orange"}`}
     >
       <main className="project-detail-main">
         <header className="wrap project-detail-nav">
-          <Link href={`/?theme=${activeTheme}`} className="project-back">
+          <Link href="/" className="project-back">
             <ArrowLeft /> Back to portfolio
           </Link>
-          <span className="mono">
-            {category.name} · {project.status}
-          </span>
+          <span>{projectLabel(project.title)?.kind ?? tidyCase(category.name.replaceAll("_", " "))}</span>
         </header>
 
         <section className="wrap project-detail-hero">
           <article className="project-detail-copy">
-            <span className="mono">( Project overview )</span>
-            <h1>{project.title}</h1>
+            <h1>{name}</h1>
             <p>{project.description}</p>
             <div className="project-detail-actions">
               {project.githubUrl && (
@@ -109,12 +107,11 @@ export default async function ProjectPage({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={project.image.secureUrl}
-                alt={`${project.title} cover`}
+                alt={`${name} cover`}
               />
             ) : (
-              <div className="project-detail-fallback">
-                <span>{category.name}</span>
-                <b>{project.title}</b>
+              <div className="project-detail-fallback" aria-hidden="true">
+                {research ? <WaveformArt /> : <RobotArt />}
               </div>
             )}
           </aside>
@@ -122,7 +119,7 @@ export default async function ProjectPage({
 
         {metricEntries.length > 0 ? (
           <section className="wrap project-detail-metrics">
-            <p className="sec-label mono">( Results )</p>
+            <h2>Results</h2>
             <div className="metric-grid">
               {metricEntries.map(([label, value]) => (
                 <article key={label} className="metric">
@@ -135,7 +132,7 @@ export default async function ProjectPage({
         ) : null}
 
         <footer className="wrap project-detail-footer">
-          <Link href={`/?theme=${activeTheme}#work`}>← More projects</Link>
+          <Link href="/#work">← More projects</Link>
         </footer>
       </main>
     </div>

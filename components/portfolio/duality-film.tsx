@@ -97,7 +97,7 @@ const DEGREE = {
 /* How much scroll the way in and the way out take, in stage heights. */
 const WAY_IN = 0.95;
 const WAY_OUT = 1.55;
-/* The black panels must meet before the Work heading scrolls in under them. */
+/* The two colours must meet before the Work heading scrolls in under them. */
 const CLOSING = 0.65;
 const SIDES: Side[] = ["sci", "eng"];
 /* Where a visitor left the page to open a project, so Back returns to the same place. */
@@ -379,7 +379,7 @@ export function DualityFilm({ children, figure, links, plain }: DualityFilmProps
         ref={heroRef}
         className={`film-hero ${flat ? "film-flat" : ""}`}
         id="top"
-        data-editorial-theme="dark"
+        data-surface="split"
         data-mascot='{"x":0.95,"y":0.4,"s":0.08,"w":0.08}'
       >
         <div className="film-hero-inner">
@@ -393,7 +393,7 @@ export function DualityFilm({ children, figure, links, plain }: DualityFilmProps
         className={`film ${flat ? "film-flat" : `film-${mode}`}`}
         aria-label="Researcher and AI developer"
         data-section="top"
-        data-editorial-theme="dark"
+        data-surface="split"
       >
         <div className="film-stage">
           <i className="film-edge" />
@@ -421,8 +421,9 @@ export function DualityFilm({ children, figure, links, plain }: DualityFilmProps
               )}
             </div>
           ))}
-          <i className="film-shut film-shut-left" />
-          <i className="film-shut film-shut-right" />
+          <i className="film-shut film-shut-right split-orange" />
+          <i className="film-shut film-shut-line split-line" />
+          <i className="film-shut film-shut-left split-blue" />
         </div>
         {flat && (
           <div className="film-outline">

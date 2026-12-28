@@ -9,10 +9,10 @@ function SkeletonBlock({ className = "", style }: SkeletonBlockProps) {
   return <span className={`app-skeleton-block ${className}`} style={style} aria-hidden="true" />;
 }
 
-export function PortfolioLoadingSkeleton({ theme = "dark" }: { theme?: "dark" | "light" }) {
+export function PortfolioLoadingSkeleton() {
   return (
     <div
-      className={`portfolio-loading-skeleton ${theme === "light" ? "portfolio-loading-skeleton--light" : ""}`}
+      className="portfolio-loading-skeleton"
       role="status"
       aria-live="polite"
       aria-busy="true"

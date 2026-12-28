@@ -1,19 +1,17 @@
 ---
 name: Francesco Bassignana Portfolio
-description: Research-first AI and full-stack engineer, typeset like a printed lab notebook.
+description: One person, two halves. Research in blue, software in orange, joined on a slanted seam.
 colors:
-  paper: "#a2b6dc"
-  paper-soft: "#adbede"
-  signal: "#bad1fd"
-  volt-fallback: "#f4ee62"
-  periwinkle-fallback: "#aba6f1"
-  ink: "#101014"
-  ink-2: "#1b1b22"
+  blue: "#1a2f6b"
+  orange: "#ea9254"
+  ice: "#e6edff"
+  bark: "#2c1711"
+  navy: "#0f1b44"
+  tile-blue: "#8fb0ff"
+  tile-orange: "#ffd2a1"
+  soft-blue: "#b9ccff"
+  soft-orange: "#552b19"
   cream: "#f4f1e8"
-  night: "#0a0a0e"
-  night-2: "#121219"
-  rule-light: "rgba(16,16,20,.22)"
-  rule-dark: "rgba(171,166,241,.22)"
 typography:
   display:
     fontFamily: "Archivo, system-ui, -apple-system, 'Helvetica Neue', sans-serif"
@@ -63,42 +61,42 @@ spacing:
   grid-gap: "clamp(28px, 5vw, 80px)"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.cream}"
+    backgroundColor: "{colors.ice}"
+    textColor: "{colors.blue}"
     rounded: "{rounded.pill}"
     padding: ".85em 1.5em"
     height: "48px"
-  button-primary-on-night:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+  button-primary-on-orange:
+    backgroundColor: "{colors.bark}"
+    textColor: "{colors.orange}"
     rounded: "{rounded.pill}"
     padding: ".85em 1.5em"
   button-ghost:
     backgroundColor: "transparent"
-    textColor: "{colors.ink}"
+    textColor: "{colors.ice}"
     rounded: "{rounded.pill}"
     padding: ".85em 1.5em"
   button-ghost-hover:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.ice}"
+    textColor: "{colors.blue}"
   tag:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.tile-blue}"
+    textColor: "{colors.blue}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "7px 12px"
     height: "34px"
   media-frame:
-    backgroundColor: "{colors.night}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.tile-blue}"
+    textColor: "{colors.blue}"
     rounded: "{rounded.panel}"
-  ink-panel:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.cream}"
+  navy-panel:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.ice}"
     rounded: "{rounded.panel}"
     padding: "clamp(18px, 2.4vw, 30px)"
   floating-hud:
-    backgroundColor: "rgba(13,13,18,.9)"
+    backgroundColor: "{colors.navy}"
     textColor: "{colors.cream}"
     rounded: "{rounded.hud}"
     padding: "7px"
@@ -108,118 +106,83 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Lab Notebook, Printed"**
+**Creative North Star: "Two halves of one person"**
 
-Research rigour set like an editorial print piece. The page is a single tinted paper field, ruled by hairlines into columns and rows the way a lab notebook is ruled, with heavy, tightly tracked grotesk headlines doing the talking and small uppercase mono annotations labelling everything else: indices (`01`, `02`), section kickers, dates, tool names. It reads as something a careful researcher wrote down and then had typeset, not as a SaaS landing page.
+The whole portfolio is one idea: blue is the researcher, orange is the AI developer, and a slanted seam joins them. The hero opens on the split, the 3D film plays inside it, and when the film ends its two halves close into the still seam that every later section scrolls over. The world is playdough: matte, rounded, simple, a little playful, with very bold headlines and plain sentences.
 
-The rhythm alternates between daylight and a dark working room. Paper sections (hero, capabilities, about) hold identity and reading; when the visitor scrolls into Work, AI Workflow, Experience, or Contact the whole site crossfades (0.7s) to near-black night, and the paper colour becomes the type colour. Density is generous: large section padding, wide gutters, few elements per row, and long measures capped at 36 to 52ch. The only living things are the particle systems (the hero formation blob, the eyed puppet mascot, the Claude Code / Codex morph) and one signal colour.
-
-The paper hue is not fixed. The editor chooses a theme colour; the system blends it 14% toward ink so the field reads as a deepened surface rather than a pastel. Every surface, rule, and accent must keep working whatever hue lands there.
+There is no theme switch and no colour picker. Stored theme colours are kept in the content data but nothing reads them.
 
 **Key Characteristics:**
-- One tinted paper field that swaps wholesale to night for dark sections; no per-card colour.
-- Archivo 800 at very large sizes with negative tracking; IBM Plex Mono uppercase for every label.
-- Hairline rules (1px) build the grid; 1.5px rules mark emphasis (proof rail, ticker, ghost buttons).
-- Fully rounded ink pills for actions; 18px rounded dark frames for media and panels.
-- Particle motion and a single signal dot are the only ornament.
+- Two full-strength colours used as fields, never as accents on a neutral page. No black, white or grey sections.
+- Archivo 800 with tight tracking for headlines; everything else in Archivo sentence case.
+- Rounded clay tiles (22 to 28px) with thick, simple drawings.
+- A faint grid on blue, faint dots on orange, both at 64px, the same as in the film.
 
 ## Colors
 
-A user-tinted paper and ink pair with a near-black night room, plus one signal colour used as a dot, not a fill.
-
-### Primary
-- **Notebook Paper** (`paper`): the page field in light sections and the type colour in dark sections. Derived at runtime as `color-mix(theme 86%, #0d0d12)`; the value in the frontmatter is the current production theme (hsl 219 94% 86%). Light mode (`editorial-soft`) blends 92% toward `#101014` with cream `#f4f1e8` as fallback.
-- **Paper Wash** (`paper-soft`): paper lifted 13% toward cream. Used for the large tour start button and other soft fills that sit on ink.
-
-### Secondary
-- **Signal** (`signal`): the live accent, set to the same hue as the theme colour. Appears as small dots (tool key, tour status, pill blip), the progress bar fill, the duality knob, and the underline behind flipping words. Never a large fill.
-- **Volt Fallback** (`volt-fallback`): the electric yellow accent used when no theme is set, and still hard-coded in some glows and gradients (e.g. `rgba(244,238,98,.3)` halos, the featured project mark gradient).
-- **Periwinkle Fallback** (`periwinkle-fallback`): the original paper hue, still the base of the dark-section rule colour and of several decorative gradients.
-
-### Neutral
-- **Notebook Ink** (`ink`): body and headline type on paper, primary button fill, panel and tag fill.
-- **Ink Two** (`ink-2`): secondary dark surface.
-- **Cream** (`cream`): type on ink panels and buttons, the light half of tags.
-- **Night** (`night`): the dark-section field and the background of media frames and the hero morph stage.
-- **Night Two** (`night-2`): background of procedural project previews.
-- **Light Rule** (`rule-light`) and **Dark Rule** (`rule-dark`): all hairlines, switched by section tone.
+### The two sides
+- **Blue** (`blue`) with **Ice** (`ice`) text: research and machine learning, the master's degree.
+- **Orange** (`orange`) with **Bark** (`bark`) text: software and agents, the bachelor's degree.
+- **Tiles** (`tile-blue`, `tile-orange`): cards, drawings and skill pills on their own side.
+- **Soft** (`soft-blue`, `soft-orange`): secondary text on its own side.
+- **Navy** (`navy`): floating panels (search, editor dock) and text on light blue tiles.
+- **Cream** (`cream`): the thin line along the seam.
 
 ### Named Rules
-**The One Field Rule.** The background belongs to the whole site, not to a section or card. Dark sections are declared with `data-editorial-theme="dark"`, and the site swaps `--bg`, `--fg`, and `--rule` together. Never paint a section its own background.
+**The Side Rule.** Wrap an area in `.side-blue` or `.side-orange`. That sets `--bg --fg --rule --soft --tile --fill --on`; use those, never a raw colour. Light text on orange and dark text on blue are both unreadable and never allowed.
 
-*One exception:* the hero and the duality film (`duality-film.tsx`) paint their own fixed split, Film Blue `#1a2f6b` against Film Orange `#ea9254`, joined along one slanted edge. Blue means research and machine learning, orange means software and agents. These two hues ignore the theme picker. Outside the film they appear only in Work, as each column's dot, illustration tile, project type and row hover.
+**The Meaning Rule.** Colour says which half something belongs to. `lib/project-sides.ts` decides for projects, `lib/profile-sides.ts` for roles and degrees. Never pick a side for decoration.
 
-**The Signal Dot Rule.** The signal colour appears at dot, line, or underline scale only (5 to 15px dots, 2 to 6px bars, a 0.09em underline). If it covers an area larger than a button, it is wrong.
+**The Seam Rule.** There is one seam. `.split-field` holds it still behind the page and matches the closed film exactly (`--k`, `--tilt`). A `.split` section is transparent and keeps both columns clear of the slant, so no word crosses it. A `.block` section is one whole colour that slides over the seam on a slanted edge. Sequence: split, orange block, split, split, blue block, split.
 
-**The Any-Hue Rule.** The paper hue is editor-chosen. Never hard-code a new colour that only works with periwinkle or blue; derive from `--paper`, `--ink`, `--fg`, `--bg`, and `--rule`.
+**The Surface Rule.** Every section declares `data-surface="split|orange|blue"`, and the halves of a split declare `data-side`. The menu and the section rail read these to stay legible.
 
 ## Typography
 
-**Display Font:** Archivo (with system-ui, Helvetica Neue)
-**Body Font:** Archivo, the same family at 400
-**Label/Mono Font:** IBM Plex Mono (with ui-monospace, Menlo)
-
-**Character:** A single heavy grotesk carries both shout and speech, while the mono adds the notebook's handwriting: precise, uppercase, widely tracked marginalia. The contrast between 800-weight headlines and 0.7rem tracked mono is the whole voice.
+**Font:** Archivo (with system-ui, Helvetica Neue) for everything. IBM Plex Mono remains only in editor controls.
 
 ### Hierarchy
 - **Display** (800, clamp(3.35rem, 7vw, 7.25rem), 0.88): the hero headline only, max 9.6ch wide, balanced wrapping. Contact headline and footer wordmark run in the same register (up to 15rem for the wordmark).
-- **Headline** (800, clamp(2.3rem, 6.4vw, 5.4rem), 1.0): section h2s. Often split: a bold statement followed by a `.thin` 300-weight clause ("I use AI agents throughout development. *I remain responsible for the result.*").
-- **Title** (800, clamp(1.7rem, 3.6vw, 3rem), ~1.0, -0.025 to -0.04em): project names, roles, workflow steps, capability groups.
-- **Body** (400, clamp(1rem, 1.15vw, 1.15rem), 1.55): paragraphs capped at 36 to 52ch. Lead copy steps up to 1.18 to 1.24rem.
-- **Label** (400 to 500, clamp(.66rem, .8vw, .78rem), 0.18em, uppercase): section kickers, indices, dates, tags, nav links, tool names. Usually at 55 to 72% opacity.
+- **Headline** (800, clamp(2.3rem, 5vw, 4.9rem), 0.96, -0.045em): section titles. In a split section the title is shared by both halves ("Selected | projects.").
+- **Title** (800, clamp(1.3rem, 2vw, 1.85rem), -0.03em): groups and roles. Degrees go up to 3.1rem because they matter most.
+- **Body** (400, clamp(1rem, 1.15vw, 1.15rem), 1.55): capped at 26 to 62ch.
+- **Details** (600, about 1rem, sentence case): dates, categories and tags. No tiny uppercase labels, index numbers or bracketed kickers.
 
-### Named Rules
-**The Marginalia Rule.** Anything that is metadata (index numbers, dates, categories, statuses, counts, tool names) is set in uppercase IBM Plex Mono with wide tracking. Anything that is a claim or a name is set in Archivo.
-
-**The Tight Heavy Rule.** Headlines at 800 always carry negative tracking (-0.02em to -0.055em) and line-height at or below 1.0. Never set a large Archivo headline at default tracking.
+**The Tight Heavy Rule.** Headlines at 800 always carry negative tracking and line-height at or below 1.0.
 
 ## Layout
 
-A 1480px container with fluid gutters (`clamp(20px, 5vw, 76px)`). Sections are separated by generous vertical padding (`clamp(78px, 11vh, 132px)`) and a full-width hairline at the top of each section.
+A 1480px container with fluid gutters (`clamp(20px, 5vw, 76px)`). Split sections use two equal columns with a gap of twice `--k` plus breathing room. Blocks use the full width.
 
-The dominant grid is asymmetric: 8fr headline against 4fr supporting copy (section intros, hero), or 7fr against 5fr (hero with morph stage, about with education). Content lists are hairline-ruled grids: 3 columns for featured projects and capabilities, 4 for workflow steps, a 3-column 70px / 4fr / 5fr row for experience. Cells are divided by 1px vertical rules, not gaps.
+At 1000px the workflow tiles go two by two. At 760px and below each half becomes a full-width block, blue then orange, the slanted block edges become straight, and the mascot and section rail are hidden.
 
-Responsive behaviour: at 1080px, three-column grids become two with the third item spanning; at 820px, intros and the hero stack to one column and the section progress rail moves to the right edge; at 760px, the WebGL particle layer and mascot hitbox are hidden; at 560px, every grid collapses to one column and primary buttons go full width. A fixed left-edge section progress rail (dashes widening toward the active section) indicates position on desktop.
-
-Motion is part of the layout grammar: one easing (`cubic-bezier(.22,1,.36,1)`), 0.3s for hovers, 0.45 to 0.55s for reveals, 0.7s for the site tone swap. `prefers-reduced-motion` collapses all animation to near-zero.
+Motion uses one easing (`cubic-bezier(.22,1,.36,1)`), 0.2 to 0.3s for hovers. `prefers-reduced-motion` replaces the film with a still version.
 
 ## Elevation & Depth
 
-The system is flat. Depth comes from tonal swaps (paper to ink panel, paper to night section) and from hairline rules, not from shadow. The few shadows that exist are ambient and very soft, with large negative spread so they read as a faint pool beneath dark objects: under media frames and the hero morph stage (`0 36px 80px -52px rgba(13,13,18,.75)`), under ink panels (`0 24px 60px -30px rgba(16,16,20,.5)`), and under floating HUDs (utility dock, tour bars, `0 14px 46px rgba(0,0,0,.24)`), which also use a 12 to 14px backdrop blur over 88 to 92% night.
-
-### Named Rules
-**The Flat Notebook Rule.** Surfaces on the paper are flat. A shadow is only allowed beneath a dark object (media, panel, HUD) and must be soft, dark, and negatively spread. Never use a shadow to separate light content from light content; use a rule.
+Flat and matte. Depth comes from tiles against their field. Shadows only under floating panels (search, dock).
 
 ## Shapes
 
-Two shape families. Actions and tokens are fully rounded pills (99px): buttons, tags, chips, tool badges, tab toggles, status pills. Containers are rounded rectangles: 18px for media frames, panels, and project tab groups, 28px for the hero morph stage, 16px for floating HUDs and speech bubbles, 12px for small KPI tiles, 8px for tooltips. Content blocks on the paper (project cells, experience rows, capability groups) have no radius and no border box at all: they are defined by the hairlines around them. Circles appear for icon buttons (52px) and step numbers.
+Pills (99px) for actions and skills. Tiles at 22px, portrait and degrees at 28px. Lists are ruled with 1px lines in `--rule`.
 
 ## Components
 
 ### Buttons
-Confident and tactile.
-- **Shape:** fully rounded pill (99px), min-height 48px in the hero.
-- **Primary:** ink fill, cream text, 600 weight, 0.95rem, padding .85em 1.5em. On night sections it inverts to paper fill and ink text.
-- **Ghost:** transparent with a 1.5px current-colour border; fills with the foreground colour on hover.
-- **Hover / Focus:** lifts 2px (`translateY(-2px)`, 0.3s) and a trailing arrow nudges 4px right. Focus is a 2px current-colour outline at 4px offset.
-- **Small:** padding .65em 1.2em, 0.85rem, used in the nav ("CV").
+- **Primary** (`.btn`): `--fg` fill, `--bg` text, 600 weight, 48px high where it leads.
+- **Ghost** (`.btn-ghost`, `.film-pill`): 1.5px outline that fills on hover.
 
-### Chips / Tags
-- **Style:** pill, 1px border in foreground colour (or rule colour on dark), transparent fill, IBM Plex Mono 0.64 to 0.7rem uppercase with light tracking, min-height 32 to 34px.
-- **Variants:** experience tags use the rule colour for the border; capability tags use full foreground. The draggable toolkit tags alternate ink fill, cream fill, and outlined.
+### Pills
+`.pill-list`: `--tile` fill, 600 weight, no border.
 
-### Cards / Containers
-- **Project cells:** no box. A hairline-ruled cell holding an 18px-rounded 4:3 night media frame (images slightly desaturated: `saturate(.78) contrast(1.04)`), a mono index, an Archivo title, a ruled metric row, and pill links.
-- **Ink panels:** ink fill, cream text, 18px radius, ambient shadow, mono header row with a dot row whose first dot is the signal colour.
-- **Background / Border / Padding:** see tokens; internal padding scales with `clamp(20px, 2.5vw, 34px)`.
+### Lists
+Projects and contact links: name on the left, kind on the right, 1px rule below, and the whole row fills with `--fill` on hover.
 
 ### Navigation
-- **Top nav:** transparent over the hero; on scroll it becomes 82% of the current background with a 12px blur and a 1px rule beneath. Brand wordmark in Archivo 800 lowercase ("francesco" with a superscript mark). Links in mono 0.78rem, 0.14em tracking, with an underline that draws in from the left on hover.
-- **Mobile:** a "MENU" mono toggle opens a full-screen ink overlay with huge Archivo 800 links separated by dark rules.
-- **Section progress rail:** fixed left dashes, the active one widest and most opaque; hover reveals a blurred mono label.
+Transparent over the hero, then painted like whatever is behind it: the split itself, orange, or blue.
 
-### Floating utility dock
-A bottom-right night HUD (16px radius, 18% cream border, blur, ambient shadow) holding icon buttons for theme colour, light/dark, and editor. It hides during the guided tour and when the mobile menu is open.
+### Project pages
+The project's own side fills the page; the other colour appears behind the picture, joined on the same slant.
 
 ### Particle entities (signature)
 The hero formation blob (eyeless, morphs into particle text) and the puppet mascot (small, two eyes, travels between sections, opens semantic search) are drawn on a fixed WebGL layer above the content. They are always two separate bodies on every screen size. On viewports up to 760px the WebGL layer is hidden; without WebGL a CSS dotted-circle mascot is the fallback.
@@ -230,16 +193,14 @@ Night bars (top status bar with a chapter dot map, bottom controller with a sign
 ## Do's and Don'ts
 
 ### Do:
-- **Do** derive every colour from `--paper`, `--ink`, `--cream`, `--night`, `--fg`, `--bg`, `--rule`, and `--volt` so the editor-chosen hue keeps working.
-- **Do** mark a new dark section with `data-editorial-theme="dark"` and let the site swap tone, rather than giving the section its own background.
-- **Do** set metadata in uppercase IBM Plex Mono at 0.6 to 0.78rem with 0.06 to 0.18em tracking, at reduced opacity.
-- **Do** build content grids from 1px hairlines between cells; reserve 1.5px rules for emphasis.
-- **Do** use the single easing `cubic-bezier(.22,1,.36,1)` and respect `prefers-reduced-motion`.
-- **Do** keep the formation blob and the eyed puppet as separate entities everywhere.
+- **Do** use the side tokens so a component works on either colour.
+- **Do** declare `data-surface` on every new section.
+- **Do** put the master's on blue and the bachelor's on orange.
+- **Do** keep the formation blob, the eyed puppet and the clay character as three separate entities.
 
 ### Don't:
-- **Don't** add drop shadows to light content on the paper, or use shadows to separate cards; depth is tonal.
-- **Don't** fill large areas with the signal or volt colour; it lives at dot and line scale.
-- **Don't** introduce a third typeface or set large Archivo headlines without negative tracking.
-- **Don't** box content in bordered cards on the paper; use ruled cells.
+- **Don't** add a third section colour, or a black, white or grey section.
+- **Don't** add theme or colour options.
+- **Don't** let text cross the seam. The giant name at the bottom is the one exception, and it changes colour on it.
+- **Don't** introduce another typeface or uppercase mono labels.
 - **Don't** give the formation blob eyes or attach the search hitbox to it.

@@ -37,7 +37,7 @@ Supporting proof, not the headline: Francesco uses AI coding agents (Claude Code
 ## Capabilities and Constraints
 
 - Next.js 15 (App Router), React 19, Tailwind 4, Radix/shadcn UI, deployed on Vercel.
-- Light and dark theme modes with editor-configurable theme colours.
+- One fixed blue and orange palette across the whole portfolio; no theme switch or colour picker.
 - Semantic search runs on precomputed embeddings (`public/semantic/embeddings.json`, built by `npm run build:embeddings`).
 - AI rewrite and CV tailoring endpoints use Google GenAI.
 - CV PDF export must stay ATS-safe: one semantic column, authored section order, visible link text, a system font, at least 10.5 pt body and 12 mm margins, no photos or decorative styling in the PDF. No content is truncated to hit a page count.

@@ -1,9 +1,6 @@
 /* ============================================================
    DUALITY FILM: hero and scroll-driven 3D, one continuous split
-   Colours are fixed here on purpose; the theme picker does not reach them.
 ============================================================ */
-.editorial-site{--film-blue:#1a2f6b;--film-orange:#ea9254;--film-ice:#e6edff;--film-bark:#2c1711}
-
 .editorial-site .film-hero{position:absolute;inset:0 0 auto;z-index:3;height:140vh;height:140svh;color:var(--film-ice);pointer-events:none}
 .film-hero-inner{
   position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:62fr 38fr;align-items:center;
@@ -26,21 +23,24 @@
 
 .editorial-site .film{z-index:1;height:1360vh;height:1360svh}
 .film-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.film-over>*{display:none!important} /* covered by black: nothing may show through Work */
+.film-over>*{display:none!important} /* closed: the still seam behind the page (.split-field) takes over, pixel for pixel */
 .film-edge,.film-canvas,.film-side,.film-shut{position:absolute;inset:0}
-.film-edge{background:var(--film-orange) radial-gradient(circle,rgba(44,23,17,.2) 1.5px,transparent 2px) 0 0/64px 64px}
-.film-edge-line{background:#f4f1e8}
-.film-edge-blue{
-  background-color:var(--film-blue);
-  background-image:linear-gradient(rgba(223,232,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(223,232,255,.09) 1px,transparent 1px)
-}
+.film-edge,.split-orange{background:var(--film-orange) radial-gradient(circle,rgba(44,23,17,.2) 1.5px,transparent 2px) 0 0/64px 64px}
+.film-edge-line,.split-line{background:#f4f1e8}
+.film-edge-blue,.split-blue{background:linear-gradient(rgba(223,232,255,.09) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(223,232,255,.09) 1px,transparent 1px) 0 0/64px 64px,var(--film-blue)}
+/* the seam at rest: right of it orange, left of it blue, a thin cream line between */
+.split-field{position:fixed;inset:0;z-index:0} /* must stay hit-testable: the mascot reads its colour */
+.split-field i{position:absolute;inset:0}
+.split-blue{clip-path:polygon(0 0,calc(50% + var(--k) - 1.2px) 0,calc(50% - var(--k) - 1.2px) 100%,0 100%)}
+.split-line{clip-path:polygon(0 0,calc(50% + var(--k) + 1.2px) 0,calc(50% - var(--k) + 1.2px) 100%,0 100%)}
 .film-canvas{z-index:1;opacity:var(--film-in,0);transition:opacity .3s var(--ease)}
 .film-canvas canvas{display:block;width:100%;height:100%}
 .film-loading .film-canvas{opacity:0}
 .film-side{z-index:2;pointer-events:none;opacity:var(--film-in,0)}
-.film-shut{--k:7svh;z-index:3;background:var(--night)}
-.film-shut-left{clip-path:polygon(0 0,calc(50% + var(--k)) 0,calc(50% - var(--k)) 100%,0 100%);transform:translateX(calc((-50% - var(--k))*(1 - var(--film-close,0))))}
-.film-shut-right{clip-path:polygon(calc(50% + var(--k) - 1px) 0,100% 0,100% 100%,calc(50% - var(--k) - 1px) 100%);transform:translateX(calc((50% + var(--k))*(1 - var(--film-close,0))))}
+.film-shut{z-index:3}
+.film-shut-left{transform:translateX(calc((-50% - var(--k))*(1 - var(--film-close,0))))}
+.film-shut-right{clip-path:polygon(calc(50% + var(--k)) 0,100% 0,100% 100%,calc(50% - var(--k)) 100%);transform:translateX(calc((50% + var(--k))*(1 - var(--film-close,0))))}
+.film-shut-line{opacity:calc((var(--film-close,0) - .97)*40)}
 
 .film-sci{color:var(--film-ice);--fill:var(--film-ice);--on:var(--film-blue)}
 .film-eng{color:var(--film-bark);--fill:var(--film-bark);--on:#ffe9d2}
@@ -83,10 +83,10 @@
   transition:opacity .2s,transform .25s var(--ease)
 }
 @media(hover:hover){.film-hit:hover span{opacity:1;transform:translate(16px,16px)}}
-.film-veil{position:fixed;inset:0;z-index:95;background:var(--night);opacity:0;visibility:hidden;transition:opacity .32s,visibility 0s .32s}
+.film-veil{position:fixed;inset:0;z-index:95;background:var(--film-blue);opacity:0;visibility:hidden;transition:opacity .32s,visibility 0s .32s}
 .film-veil.on{opacity:1;visibility:visible;transition:opacity .32s}
 
-/* Work slides in under the closed black panels */
+/* Work slides in over the closed halves */
 .editorial-site .film:not(.film-flat)~.featured-work{z-index:3;margin-top:-100vh;margin-top:-100svh}
 
 /* fixed page furniture while the hero and the film are on screen */
@@ -97,7 +97,7 @@
   -webkit-background-clip:text;background-clip:text
 }
 .editorial-site[data-film="hero"] .nav-links a:not(.btn)::after{background:var(--film-bark)}
-.editorial-site.editorial-dark[data-film="hero"] .nav .btn{background:var(--film-bark);color:#ffe9d2}
+.editorial-site[data-film="hero"] .nav .btn{background:var(--film-bark);color:#ffe9d2}
 /* the particle figure owns the hero; the mascot joins from Work onwards */
 .editorial-site[data-film="hero"] #gl:not(.semantic-search-open){opacity:0}
 .editorial-site[data-film="hero"] .section-progress{color:var(--film-ice)}
@@ -123,45 +123,23 @@
 .film-outline>div{padding:clamp(32px,6vw,90px) var(--pad)}
 .film-outline>.film-sci{background:var(--film-blue)}
 .film-outline>.film-eng{background:var(--film-orange)}
+@media(min-width:761px){ /* wide enough to read over the still seam, like the sections below */
+  .film-flat .film-stage,.film-outline>.film-sci,.film-outline>.film-eng{background:none}
+  .film-outline>.film-sci{padding-right:calc(var(--k) + 32px)}
+  .film-outline>.film-eng{padding-left:calc(var(--k) + 32px)}
+}
 .film-outline .film-intro{position:static;width:auto}
 .film-outline .film-degree{margin-bottom:3.4em}
 .film-outline li{margin-bottom:2.4em}
 .film-outline h3{font-size:clamp(1.3rem,2.2vw,2.1rem)}
 .film-outline p{margin-top:.6em;max-width:40ch}
 
-/* Work: the same two sides as the film, each with its projects */
-.editorial-site .featured-work{padding-top:clamp(110px,17vh,150px)}
-.work-title{font-weight:800;font-size:clamp(2.3rem,6.4vw,5.4rem);line-height:1;letter-spacing:-.03em}
-.project-groups{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);margin-top:clamp(36px,6vh,64px)}
-.project-group{--side:#8fb0ff;min-width:0}
-.project-group.software{--side:var(--film-orange)}
-.project-group h3{font-weight:800;display:flex;align-items:center;gap:.5em;font-size:clamp(1.3rem,2vw,1.8rem);line-height:1.1;letter-spacing:-.03em}
-.project-group h3::before{content:"";flex:none;width:.62em;height:.62em;border-radius:50%;background:var(--side)}
-.project-shot{margin-top:22px;aspect-ratio:2;border-radius:18px;background:var(--side);color:var(--ink)}
-.project-shot svg{display:block;width:100%;height:100%}
-.project-group ul{list-style:none;margin:14px 0 0;padding:0}
-.project-group li{border-bottom:1px solid var(--rule)}
-.project-group li a{
-  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 -16px;padding:15px 16px;
-  border-radius:14px;color:inherit;text-decoration:none;font-size:1.08rem;transition:background-color .2s,color .2s
-}
-.project-group li b{font-weight:600}
-.project-group li span{font-size:.94rem;color:var(--side);transition:color .2s}
-@media(hover:hover){.project-group li a:hover{background:var(--side);color:var(--ink)}.project-group li a:hover span{color:inherit}}
-.project-group li a:focus-visible{outline:2px solid var(--side);outline-offset:-2px}
-.browse-projects{
-  display:inline-flex;align-items:center;min-height:48px;margin-top:clamp(28px,5vh,48px);padding:.5em 1.4em;
-  border:1.5px solid currentColor;border-radius:99px;font-weight:600;transition:background-color .25s,color .25s
-}
-@media(hover:hover){.browse-projects:hover{background:var(--fg);color:var(--bg)}}
-
 @media(max-aspect-ratio:9/10){
-  .film-shut{--k:2.5svh}
   .film-hero-inner{grid-template-columns:1fr;grid-template-rows:minmax(0,62fr) minmax(0,38fr);align-items:start;padding-right:var(--pad)}
   .editorial-site .film-hero h1{font-size:min(12.4vw,6.8vh);max-width:none}
   .editorial-site .film-hero .ai-morph-stage{height:100%;min-height:0}
   .editorial-site[data-film="hero"]:not(.menu-open) .nav{color:var(--film-ice)}
-  .editorial-site.editorial-dark[data-film="hero"] .nav .btn{background:var(--film-ice);color:var(--film-blue)}
+  .editorial-site[data-film="hero"] .nav .btn{background:var(--film-ice);color:var(--film-blue)}
   .editorial-site .film-hero.film-flat{background:linear-gradient(172deg,var(--film-blue) 64%,var(--film-orange) 64.2%)}
 }
 @media(max-width:760px){
@@ -183,7 +161,6 @@
   .film-side .film-steps h3{font-size:clamp(1.8rem,8.6vw,2.8rem)}
   .film-side .film-steps p{margin-top:.8em;font-size:1rem}
   .film-outline>div{padding:32px 20px}
-  .project-groups{grid-template-columns:1fr;row-gap:52px}
   .editorial-site[data-film="playing"] .section-progress{opacity:0;visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){.film-canvas,.film-pill,.film-hit span,.film-veil{transition:none}}

@@ -4,11 +4,9 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { AuthModal } from "@/components/auth-modal";
@@ -27,18 +25,8 @@ import {
   type Project,
   type ProjectCategory,
   type SystemStatus,
-  type ThemeColor,
   withDefaultCustomColor,
 } from "@/lib/default-content";
-import { DEFAULT_THEME_COLORS, type ThemeMode } from "@/lib/theme";
-
-const parseThemeParam = (value: string | null): ThemeMode | null => {
-  if (value === "dark" || value === "light") {
-    return value;
-  }
-
-  return null;
-};
 
 const extractStartYear = (yearRange: string): number => {
   const match = yearRange.match(/\d{4}/);
@@ -162,12 +150,6 @@ const readPortfolioContentCache = (): PortfolioContent | null => {
 
 export default function TechDashboardPortfolio() {
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [theme, setTheme] = useState<ThemeMode>(
-    () => parseThemeParam(searchParams.get("theme")) ?? "dark",
-  );
   const [isEditorMode, setIsEditorMode] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -204,10 +186,6 @@ export default function TechDashboardPortfolio() {
   } | null>(null);
   const contentSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const contentSaveChainRef = useRef<Promise<void>>(Promise.resolve());
-  const [sessionThemeOverrides, setSessionThemeOverrides] = useState<
-    Partial<Record<ThemeMode, ThemeColor>>
-  >({});
-
   const persistContent = useCallback(
     (data: PortfolioContent, visibility?: VisibilityTarget[]) => {
       if (!isAuthenticated) {
@@ -330,60 +308,11 @@ export default function TechDashboardPortfolio() {
     if (cachedContent) setContent(cachedContent);
   }, []);
 
-  const accentColor = useMemo(() => {
-    const override = sessionThemeOverrides[theme];
-    if (override) {
-      return override;
-    }
-
-    if (content) {
-      const themeColor = content.themeColors?.[theme];
-      if (themeColor) {
-        return themeColor;
-      }
-    }
-
-    return DEFAULT_THEME_COLORS[theme];
-  }, [content, sessionThemeOverrides, theme]);
-
+  /* the dialogs and forms use the shared dark tokens, set to the blue side in globals.css */
   useEffect(() => {
-    const paramValue = searchParams.get("theme");
-    const paramTheme = parseThemeParam(paramValue);
-
-    if (paramTheme) {
-      setTheme((previous) => (previous === paramTheme ? previous : paramTheme));
-      return;
-    }
-
-    if (paramValue) {
-      setTheme((previous) => (previous === "dark" ? previous : "dark"));
-
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("theme", "dark");
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-      return;
-    }
-
-    setTheme((previous) => (previous === "dark" ? previous : "dark"));
-  }, [pathname, router, searchParams]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("light", theme === "light");
-    document.documentElement.classList.toggle("dark", theme === "dark");
-
-    const root = document.documentElement;
-    const { h, s, l } = accentColor;
-
-    root.style.setProperty("--primary", `hsl(${h}, ${s}%, ${l}%)`);
-    root.style.setProperty("--accent", `hsl(${h}, ${s}%, ${l}%)`);
-    root.style.setProperty("--ring", `hsl(${h}, ${s}%, ${l}%)`);
-    root.style.setProperty("--portfolio-accent", `hsl(${h}, ${s}%, ${l}%)`);
-    root.style.setProperty("--portfolio-theme-color", `hsl(${h}, ${s}%, ${l}%)`);
-    root.style.setProperty(
-      "--border",
-      `hsl(${h}, ${s}%, ${Math.max(Math.min(l * 0.4, 100), 0)}%)`,
-    );
-  }, [theme, accentColor]);
+    document.documentElement.classList.add("dark");
+    return () => document.documentElement.classList.remove("dark");
+  }, []);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -430,15 +359,6 @@ export default function TechDashboardPortfolio() {
       window.removeEventListener("focus", refreshIfSafe);
     };
   }, [contentSaveState, fetchContent]);
-
-  const toggleTheme = () => {
-    const nextTheme: ThemeMode = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("theme", nextTheme);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
 
   const handleAuthenticate = async (password: string): Promise<AuthResult> => {
     try {
@@ -712,37 +632,6 @@ export default function TechDashboardPortfolio() {
     setShowEducationForm(false);
     setEditingEducationIndex(null);
   };
-
-  const handleColorChange = useCallback(
-    (h: number, s: number, l: number) => {
-      setSessionThemeOverrides((previous) => ({
-        ...previous,
-        [theme]: { h, s, l },
-      }));
-    },
-    [theme],
-  );
-
-  const handlePersistAccentColor = useCallback(
-    (color: ThemeColor) => {
-      applyContentUpdate((previous) => ({
-        ...previous,
-        themeColors: {
-          ...previous.themeColors,
-          [theme]: color,
-        },
-      }));
-
-      setSessionThemeOverrides((previous) => {
-        const next = { ...previous };
-        delete next[theme];
-        return next;
-      });
-
-      toast.success(`Saved ${theme.toUpperCase()} theme accent color`);
-    },
-    [applyContentUpdate, theme],
-  );
 
   const updateProfileField = (
     field: keyof PortfolioContent["profileData"],
@@ -1096,12 +985,10 @@ export default function TechDashboardPortfolio() {
         content={content}
         contentError={contentError}
         isContentLoading={isContentLoading}
-        theme={theme}
         isEditorMode={isEditorMode}
         isAuthenticated={isAuthenticated}
         isSessionLoading={isSessionLoading}
         onRetry={() => void fetchContent()}
-        onToggleTheme={toggleTheme}
         onToggleEditor={handleToggleEditor}
         onLogout={() => void handleLogout()}
         onOpenContentHub={() => setShowContentHub(true)}
@@ -1123,9 +1010,6 @@ export default function TechDashboardPortfolio() {
         onRemoveSystemStatus={handleRemoveSystemStatusEntry}
         onUpdateLastDeployment={updateLastDeployment}
         onUpdateSkills={updateSkills}
-        accentColor={accentColor}
-        onColorChange={handleColorChange}
-        onPersistAccentColor={handlePersistAccentColor}
       />
     </>
   );

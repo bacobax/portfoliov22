@@ -30,7 +30,6 @@ const DEFAULT_GREETING =
   "Search the portfolio by project, experience, or skill. You can also select an option below."
 
 type SemanticSearchProps = {
-  theme: "dark" | "light"
   className?: string
   topK?: number
   /** controlled mode: when provided, the parent owns the open state */
@@ -74,7 +73,6 @@ const highlightText = (value: string, tokens: string[]) => {
 }
 
 export function SemanticSearch({
-  theme,
   className,
   topK = 8,
   open,
@@ -349,8 +347,6 @@ export function SemanticSearch({
                   const summary = typeof result.meta.summary === "string" ? result.meta.summary : result.text
                   const path = typeof result.meta.path === "string" ? result.meta.path : null
                   const href = path
-                    ? `${path}${path.includes("?") ? "&" : "?"}theme=${encodeURIComponent(theme)}`
-                    : null
 
                   return (
                     <li key={result.id} className="ss-bubble ss-result">

@@ -2,26 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Camera,
   Edit3,
   Database,
   FileText,
   LogOut,
-  Moon,
   Plus,
-  Sun,
   Trash2,
 } from "lucide-react";
 
 import profilePicture from "@/app/prof_pic.jpeg";
-import { ColorPicker } from "@/components/color-picker";
 import { EditableText } from "@/components/editable-text";
 import { PROFILE_PHOTO_ACCEPT, useProfilePhotoUpload } from "@/components/use-profile-photo-upload";
 import { SemanticSearch, type QuickPrompt } from "@/components/SemanticSearch";
 import { AiParticleMorph } from "@/components/portfolio/ai-particle-morph";
 import { DualityFilm } from "@/components/portfolio/duality-film";
+import { RobotArt, WaveformArt } from "@/components/portfolio/side-art";
 import { ParticleMascot } from "@/components/portfolio/particle-mascot";
 import { PortfolioLoadingSkeleton } from "@/components/loading-states";
 import type {
@@ -31,51 +29,32 @@ import type {
   SkillsData,
   ThemeColor,
 } from "@/lib/default-content";
+import { degreeName, degreeSide, experienceSide, tidyCase } from "@/lib/profile-sides";
 import { toProjectSlug } from "@/lib/project-path";
 import { compareProjects, projectLabel, projectSide, type ProjectSide } from "@/lib/project-sides";
-import type { ThemeMode } from "@/lib/theme";
 
 import "./editorial-portfolio.css";
+import "./duality-sections.css";
 
 const DEFAULT_HEADLINE = "I build AI systems and full-stack software.";
 const DEFAULT_AGENT_SUMMARY =
   "I use Claude Code and Codex for planning, implementation, debugging, and review.";
 
 const WORKFLOW_STEPS = [
-  { number: "01", title: "Inspect", copy: "Review the codebase, constraints, and risks." },
-  { number: "02", title: "Plan", copy: "Select an approach and define acceptance criteria." },
-  { number: "03", title: "Build", copy: "Implement the solution in reviewable changes." },
-  { number: "04", title: "Verify", copy: "Run tests and review the result." },
+  { title: "Inspect", copy: "Review the codebase, constraints, and risks.", art: <><circle cx="42" cy="42" r="24" /><path d="M60 60l22 22" /></> },
+  { title: "Plan", copy: "Select an approach and define acceptance criteria.", art: <><path d="M24 74c0-34 52-12 52-46" strokeDasharray="1 14" /><circle cx="24" cy="76" r="7" fill="currentColor" /><circle cx="76" cy="24" r="7" fill="currentColor" /></> },
+  { title: "Build", copy: "Implement the solution in reviewable changes.", art: <><rect x="14" y="54" width="34" height="30" rx="8" /><rect x="54" y="54" width="34" height="30" rx="8" /><rect x="34" y="18" width="34" height="30" rx="8" fill="currentColor" /></> },
+  { title: "Verify", copy: "Run tests and review the result.", art: <><circle cx="50" cy="50" r="34" /><path d="M36 51l10 11 19-23" /></> },
 ] as const;
 
-/* dark clay particles: the hero figure sits on the film's orange, whatever the theme colour is */
+/* dark clay particles: the hero figure sits on the film's orange */
 const HERO_PARTICLES: ThemeColor = { h: 13, s: 44, l: 12 };
 
-const PROJECT_GROUPS: Array<{ side: ProjectSide; label: string }> = [
-  { side: "research", label: "Research and machine learning" },
-  { side: "software", label: "Software and agents" },
+const PROJECT_GROUPS: Array<{ side: ProjectSide; tone: "blue" | "orange"; label: string }> = [
+  { side: "research", tone: "blue", label: "Research and machine learning" },
+  { side: "software", tone: "orange", label: "Software and agents" },
 ];
 const PROJECTS_PER_GROUP = 4;
-
-/* a song with a gap being filled in, and a friendly agent waiting for messages */
-const WaveformArt = () => (
-  <svg viewBox="0 0 320 160">
-    <g fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round">
-      <path d="M40 66v28M58 52v56M76 34v92M94 56v48M112 42v76M208 48v64M226 30v100M244 54v52M262 40v80M280 64v32" />
-      <path d="M130 72v16M146 74v12M162 73v14M178 74v12M192 72v16" stroke="#f4f1e8" />
-    </g>
-  </svg>
-);
-const RobotArt = () => (
-  <svg viewBox="0 0 320 160">
-    <path d="M160 22v20" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-    <circle cx="160" cy="20" r="8" fill="currentColor" />
-    <rect x="104" y="42" width="112" height="88" rx="26" fill="currentColor" />
-    <circle cx="140" cy="86" r="9" fill="#ffd08a" />
-    <circle cx="180" cy="86" r="9" fill="#ffd08a" />
-    <path d="M40 86h50M230 86h50" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray="1 14" />
-  </svg>
-);
 
 const PORTFOLIO_SECTIONS = [
   { id: "top", label: "Introduction" },
@@ -101,12 +80,10 @@ type EditorialPortfolioProps = {
   content: PortfolioContent | null;
   contentError: string | null;
   isContentLoading: boolean;
-  theme: ThemeMode;
   isEditorMode: boolean;
   isAuthenticated: boolean;
   isSessionLoading: boolean;
   onRetry: () => void;
-  onToggleTheme: () => void;
   onToggleEditor: () => void;
   onLogout: () => void;
   onOpenContentHub: () => void;
@@ -136,9 +113,6 @@ type EditorialPortfolioProps = {
   onRemoveSystemStatus: (id: string) => void;
   onUpdateLastDeployment: (value: string) => void;
   onUpdateSkills: (field: keyof SkillsData, skills: string[]) => void;
-  accentColor: ThemeColor;
-  onColorChange: (h: number, s: number, l: number) => void;
-  onPersistAccentColor: (color: ThemeColor) => void;
 };
 
 type ProjectRecord = {
@@ -164,10 +138,6 @@ const experiencePriority = (entry: ExperienceEntry) => {
   return 2;
 };
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="sec-label mono">( {children} )</p>;
-}
-
 function EditableTagGroup({
   label,
   group,
@@ -181,7 +151,7 @@ function EditableTagGroup({
 }) {
   return (
     <div className="capability-editor-group">
-      <span className="mono">{label}</span>
+      <h3>{label}</h3>
       <div className="capability-tags">
         {items.map((item, index) => (
           <span className="capability-tag editing" key={`${group}-${index}`}>
@@ -225,11 +195,22 @@ function EditableTagGroup({
   );
 }
 
+function SkillGroup({ label, skills }: { label: string; skills: readonly string[] }) {
+  return (
+    <div className="skill-group">
+      <h3>{label}</h3>
+      <ul className="pill-list">
+        {skills.map((skill) => <li key={skill}>{skill}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 export function EditorialPortfolio(props: EditorialPortfolioProps) {
-  const { content, theme, isEditorMode, isAuthenticated } = props;
+  const { content, isEditorMode, isAuthenticated } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
-  const [darkSection, setDarkSection] = useState(false);
+  const siteRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<string>("top");
   const [hoveredSectionIndex, setHoveredSectionIndex] = useState<number | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -276,10 +257,10 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
       Object.fromEntries(
         projectRecords.map((record) => {
           const slug = toProjectSlug(record.project.title);
-          return [slug, `/projects/${record.categoryId}/${slug}?theme=${theme}`];
+          return [slug, `/projects/${record.categoryId}/${slug}`];
         }),
       ),
-    [projectRecords, theme],
+    [projectRecords],
   );
 
   const orderedExperience = useMemo(
@@ -343,20 +324,33 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
   }, []);
 
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-editorial-theme]"),
-    ).reverse(); // Work slides over the end of the film: the later section is the one on top
+    const site = siteRef.current;
+    if (!site) return;
+    const list = (selector: string) =>
+      Array.from(site.querySelectorAll<HTMLElement>(selector)).reverse(); // Work slides over the end of the film: the later section is the one on top
+    const sections = list("[data-surface]");
+    /* on phones a split section is two stacked blocks, each with its own colour */
+    const blocks = list('[data-surface]:not([data-surface="split"]),[data-side]');
+    const stacked = window.matchMedia("(max-width:760px)");
+    const at = (elements: HTMLElement[], y: number) =>
+      elements.find((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.top <= y && rect.bottom > y;
+      });
     let ticking = false;
     const update = () => {
       ticking = false;
       const middle = window.innerHeight * 0.5;
-      const active = sections.find((section) => {
-        const rect = section.getBoundingClientRect();
-        return rect.top <= middle && rect.bottom >= middle;
-      });
+      const active = at(sections, middle);
       const activeId = active?.dataset.section ?? active?.id;
       if (activeId) setActiveSection(activeId);
-      setDarkSection(active?.dataset.editorialTheme === "dark");
+      const surfaces = stacked.matches ? blocks : sections;
+      const colour = (y: number) => {
+        const element = at(surfaces, y);
+        return element?.dataset.side ?? element?.dataset.surface ?? "split";
+      };
+      site.dataset.nav = colour(29);
+      site.dataset.mid = colour(middle);
     };
     const onScroll = () => {
       if (ticking) return;
@@ -399,26 +393,27 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
   };
 
   if (!content && props.isContentLoading) {
-    return <PortfolioLoadingSkeleton theme={theme} />;
+    return <PortfolioLoadingSkeleton />;
   }
 
   return (
     <div
-      className={`editorial-site recruiter-portfolio ${darkSection ? "editorial-dark" : ""} ${theme === "light" ? "editorial-soft" : ""} ${menuOpen ? "menu-open" : ""}`}
+      ref={siteRef}
+      className={`editorial-site recruiter-portfolio ${menuOpen ? "menu-open" : ""}`}
     >
       {props.isContentLoading && (
         <div className="content-refresh-indicator" role="status" aria-live="polite" aria-label="Refreshing portfolio content"><i /></div>
       )}
       <a className="skip-link" href="#main">Skip to content</a>
+      {/* what the film closes into: one still seam that the split sections scroll over */}
+      <div className="split-field" aria-hidden="true"><i className="split-orange" /><i className="split-line" /><i className="split-blue" /></div>
 
       <ParticleMascot
         onActivate={openSearchFrom}
         searchOpen={searchOpen}
         mode="default"
-        themeColor={props.accentColor}
       />
       <SemanticSearch
-        theme={theme}
         open={searchOpen}
         onOpenChange={setSearchOpen}
         origin={searchOrigin}
@@ -499,7 +494,7 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
           Semantic search
         </button>
         <Link href="/cv" onClick={closeMenu}>Open CV →</Link>
-        <p className="mono">{displayName} — AI + full-stack engineer</p>
+        <p>{tidyCase(displayName)}, AI and full-stack engineer</p>
       </nav>
 
       <main id="main">
@@ -542,7 +537,7 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
                 />
               </>
             ) : (
-              `${displayName.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}, AI and full-stack engineer`
+              `${tidyCase(displayName)}, AI and full-stack engineer`
             )}
           </p>
           <h1>
@@ -575,17 +570,16 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
         </DualityFilm>
 
         <section
-          className="sec featured-work"
+          className="split featured-work"
           id="work"
-          data-editorial-theme="dark"
+          data-surface="split"
           data-mascot='{"x":0,"y":-0.5,"s":0.03,"w":0.35}'
         >
           <div className="wrap">
-            <h2 className="work-title">Selected projects.</h2>
-
-            <div className="project-groups">
+            <div className="split-grid">
+              <h2 className="split-title"><span className="side-blue" data-side="blue">Selected </span><span className="side-orange" data-side="orange">projects.</span></h2>
               {projectGroups.map((group) => (
-                <div className={`project-group ${group.side}`} key={group.side}>
+                <div className={`split-side side-${group.tone} project-group`} data-side={group.tone} key={group.side}>
                   <h3>{group.label}</h3>
                   <div className="project-shot" aria-hidden="true">
                     {group.side === "research" ? <WaveformArt /> : <RobotArt />}
@@ -618,23 +612,22 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
                         );
                       })}
                   </ul>
+                {!isEditorMode && group.records.length > PROJECTS_PER_GROUP && (
+                  <button
+                    type="button"
+                    className="film-pill"
+                    aria-expanded={showAllProjects}
+                    onClick={() => setShowAllProjects((visible) => !visible)}
+                  >
+                    {showAllProjects ? "Show fewer" : `Show all ${group.records.length}`}
+                  </button>
+                )}
                 </div>
               ))}
             </div>
 
-            {!isEditorMode && projectGroups.some((group) => group.records.length > PROJECTS_PER_GROUP) && (
-              <button
-                type="button"
-                className="browse-projects"
-                aria-expanded={showAllProjects}
-                onClick={() => setShowAllProjects((visible) => !visible)}
-              >
-                {showAllProjects ? "Show fewer projects" : `Show all ${projectCount} projects`}
-              </button>
-            )}
-
             {isEditorMode && content && (
-              <div className="editor-add-projects">
+              <div className="editor-add-projects side-blue">
                 {content.projectCategories.map((category, index) => (
                   <button type="button" key={category.id} onClick={() => props.onAddProject(index)}>
                     <Plus size={13} /> Add {cleanLabel(category.name)} project
@@ -646,359 +639,318 @@ export function EditorialPortfolio(props: EditorialPortfolioProps) {
         </section>
 
         <section
-          className="sec agent-workflow"
+          className="block side-orange agent-workflow"
           id="ai-workflow"
-          data-editorial-theme="dark"
-          data-mascot='{"x":0.95,"y":-0.7,"s":0.06,"w":0.18}'
+          data-surface="orange"
+          data-mascot='{"x":1.115,"y":0.62,"s":0.03,"w":0.18}'
         >
           <div className="wrap">
-            <SectionLabel>AI-assisted engineering</SectionLabel>
             <div className="workflow-heading">
-              <h2 className="h2">I use AI agents throughout development. <span className="thin">I remain responsible for the result.</span></h2>
-              <div className="workflow-tools mono">
-                <span>Daily tools</span>
-                <b>Claude Code</b>
-                <b>Codex</b>
-              </div>
+              <h2 className="split-title"><span>I use AI agents throughout development.</span> <span>I remain responsible for the result.</span></h2>
+              <p>Claude Code and Codex are my daily tools. Architecture, validation and final quality are mine.</p>
             </div>
-            <ol className="workflow-grid">
+            <ol className="workflow-steps">
               {WORKFLOW_STEPS.map((step) => (
-                <li key={step.number}>
-                  <span className="workflow-number mono">{step.number}</span>
+                <li key={step.title}>
+                  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{step.art}</svg>
                   <h3>{step.title}</h3>
                   <p>{step.copy}</p>
                 </li>
               ))}
             </ol>
-            <p className="workflow-accountability mono">
-              I am responsible for architecture, validation, and final quality.
-            </p>
           </div>
         </section>
 
         <section
-          className="sec experience-timeline"
+          className="split experience-timeline"
           id="experience"
-          data-editorial-theme="dark"
-          data-mascot='{"x":-0.86,"y":-0.56,"s":0.08,"w":0.5}'
+          data-surface="split"
+          data-mascot='{"x":0,"y":-0.5,"s":0.03,"w":0.5}'
         >
           <div className="wrap">
-            <SectionLabel>Experience</SectionLabel>
-            <div className="section-intro compact">
-              <h2 className="h2">Research and professional experience.</h2>
-            </div>
-
-            <div className="experience-list">
-              {orderedExperience.map(({ entry, originalIndex }, index) => (
-                <article key={`${entry.company}-${originalIndex}`}>
-                  <span className="experience-index mono">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="experience-role">
-                    <span className="mono">
-                      {isEditorMode ? (
+            <div className="split-grid">
+              <h2 className="split-title"><span className="side-blue" data-side="blue">Research </span><span className="side-orange" data-side="orange">and software experience.</span></h2>
+              {PROJECT_GROUPS.map((group) => (
+                <div className={`split-side side-${group.tone}`} data-side={group.tone} key={group.side}>
+                  {orderedExperience
+                    .filter(({ entry }) => experienceSide(entry) === group.side)
+                    .map(({ entry, originalIndex }) => (
+                      <article className="role" key={`${entry.company}-${originalIndex}`}>
+                    <div className="experience-role">
+                      <span className="role-when">
+                        {isEditorMode ? (
+                          <EditableText
+                            as="span"
+                            value={entry.year}
+                            onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, year: value })}
+                            isEditorMode
+                            className="editable-field"
+                          />
+                        ) : entry.year}
+                      </span>
+                      <h3>
                         <EditableText
                           as="span"
-                          value={entry.year}
-                          onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, year: value })}
-                          isEditorMode
+                          value={isEditorMode ? cleanLabel(entry.title) : tidyCase(cleanLabel(entry.title))}
+                          onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, title: value })}
+                          isEditorMode={isEditorMode}
                           className="editable-field"
                         />
-                      ) : entry.year}
-                    </span>
-                    <h3>
-                      <EditableText
-                        as="span"
-                        value={cleanLabel(entry.title)}
-                        onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, title: value })}
-                        isEditorMode={isEditorMode}
-                        className="editable-field"
-                      />
-                    </h3>
-                    <p className="experience-company">
-                      <EditableText
-                        as="span"
-                        value={cleanLabel(entry.company)}
-                        onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, company: value })}
-                        isEditorMode={isEditorMode}
-                        className="editable-field"
-                      />
-                    </p>
-                  </div>
-                  <div className="experience-detail">
-                    {isEditorMode ? (
-                      <EditableText
-                        value={entry.description}
-                        onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, description: value })}
-                        isEditorMode
-                        multiline
-                        className="editable-field"
-                      />
-                    ) : (
-                      <p>{experienceSummary(entry)}</p>
-                    )}
-                    <ul aria-label={`Technologies used at ${cleanLabel(entry.company)}`}>
-                      {entry.tags.slice(0, 4).map((tag, tagIndex) => (
-                        <li key={`${tag}-${tagIndex}`}>
-                          {isEditorMode ? (
-                            <>
-                              <EditableText
-                                as="span"
-                                value={tag}
-                                onChange={(value) =>
-                                  props.onChangeExperience(originalIndex, {
-                                    ...entry,
-                                    tags: entry.tags.map((current, currentIndex) =>
-                                      currentIndex === tagIndex ? value : current,
-                                    ),
-                                  })
-                                }
-                                isEditorMode
-                                className="editable-field"
-                              />
-                              <button
-                                type="button"
-                                aria-label={`Remove ${tag}`}
-                                onClick={() =>
-                                  props.onChangeExperience(originalIndex, {
-                                    ...entry,
-                                    tags: entry.tags.filter((_, currentIndex) => currentIndex !== tagIndex),
-                                  })
-                                }
-                              ><Trash2 size={11} /></button>
-                            </>
-                          ) : cleanLabel(tag)}
-                        </li>
-                      ))}
-                      {isEditorMode && (
-                        <li className="add-tag">
-                          <button type="button" onClick={() => props.onChangeExperience(originalIndex, { ...entry, tags: [...entry.tags, "New tag"] })}>
-                            <Plus size={11} /> Add tag
-                          </button>
-                        </li>
+                      </h3>
+                      {(isEditorMode || entry.company !== "Company Name") && <p className="experience-company">
+                        <EditableText
+                          as="span"
+                          value={cleanLabel(entry.company)}
+                          onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, company: value })}
+                          isEditorMode={isEditorMode}
+                          className="editable-field"
+                        />
+                      </p>}
+                    </div>
+                    <div className="experience-detail">
+                      {isEditorMode ? (
+                        <EditableText
+                          value={entry.description}
+                          onChange={(value) => props.onChangeExperience(originalIndex, { ...entry, description: value })}
+                          isEditorMode
+                          multiline
+                          className="editable-field"
+                        />
+                      ) : (
+                        <p>{experienceSummary(entry)}</p>
                       )}
-                    </ul>
-                    {isEditorMode && (
-                      <button className="experience-delete" type="button" onClick={() => props.onDeleteExperience(originalIndex)}>
-                        <Trash2 size={13} /> Delete experience
+                      <ul className="pill-list" aria-label={`Technologies used at ${cleanLabel(entry.company)}`}>
+                        {entry.tags.slice(0, 4).map((tag, tagIndex) => (
+                          <li key={`${tag}-${tagIndex}`}>
+                            {isEditorMode ? (
+                              <>
+                                <EditableText
+                                  as="span"
+                                  value={tag}
+                                  onChange={(value) =>
+                                    props.onChangeExperience(originalIndex, {
+                                      ...entry,
+                                      tags: entry.tags.map((current, currentIndex) =>
+                                        currentIndex === tagIndex ? value : current,
+                                      ),
+                                    })
+                                  }
+                                  isEditorMode
+                                  className="editable-field"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label={`Remove ${tag}`}
+                                  onClick={() =>
+                                    props.onChangeExperience(originalIndex, {
+                                      ...entry,
+                                      tags: entry.tags.filter((_, currentIndex) => currentIndex !== tagIndex),
+                                    })
+                                  }
+                                ><Trash2 size={11} /></button>
+                              </>
+                            ) : cleanLabel(tag)}
+                          </li>
+                        ))}
+                        {isEditorMode && (
+                          <li className="add-tag">
+                            <button type="button" onClick={() => props.onChangeExperience(originalIndex, { ...entry, tags: [...entry.tags, "New tag"] })}>
+                              <Plus size={11} /> Add tag
+                            </button>
+                          </li>
+                        )}
+                      </ul>
+                      {isEditorMode && (
+                        <button className="experience-delete" type="button" onClick={() => props.onDeleteExperience(originalIndex)}>
+                          <Trash2 size={13} /> Delete experience
+                        </button>
+                      )}
+                    </div>
+                      </article>
+                    ))}
+                  {isEditorMode && group.side === "software" && (
+                    <button className="editor-add-btn" type="button" onClick={props.onAddExperience}>
+                      <Plus size={14} /> Add experience
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="split capabilities"
+          id="capabilities"
+          data-surface="split"
+          data-mascot='{"x":0,"y":-0.5,"s":0.03,"w":0.75}'
+        >
+          <div className="wrap">
+            <div className="split-grid">
+              <h2 className="split-title"><span className="side-blue" data-side="blue">Technical </span><span className="side-orange" data-side="orange">skills.</span></h2>
+              {isEditorMode && content ? (
+                <>
+                  <div className="split-side side-blue" data-side="blue">
+                    <EditableTagGroup label="AI systems" group="aiSystems" items={content.skillsData.aiSystems} onUpdate={props.onUpdateSkills} />
+                  </div>
+                  <div className="split-side side-orange" data-side="orange">
+                    <EditableTagGroup label="AI-assisted engineering" group="aiTools" items={content.skillsData.aiTools} onUpdate={props.onUpdateSkills} />
+                    <EditableTagGroup label="Frontend" group="frontend" items={content.skillsData.frontend} onUpdate={props.onUpdateSkills} />
+                    <EditableTagGroup label="Backend" group="backend" items={content.skillsData.backend} onUpdate={props.onUpdateSkills} />
+                    <EditableTagGroup label="Infrastructure" group="devops" items={content.skillsData.devops} onUpdate={props.onUpdateSkills} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="split-side side-blue" data-side="blue">
+                    <SkillGroup label="AI systems" skills={content?.skillsData.aiSystems ?? []} />
+                  </div>
+                  <div className="split-side side-orange" data-side="orange">
+                    <SkillGroup label="AI-assisted engineering" skills={content?.skillsData.aiTools ?? []} />
+                    <SkillGroup label="Full stack" skills={fullStackSkills} />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="block side-blue about-me"
+          id="about"
+          data-surface="blue"
+          data-mascot='{"x":1.115,"y":0.62,"s":0.03,"w":0.34}'
+        >
+          <div className="wrap">
+            <div className="about-intro">
+              <div className="about-portrait-column">
+                <div className="about-portrait">
+                  {uploadedPortrait?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={uploadedPortrait.url} alt={`${displayName} portrait`} />
+                  ) : (
+                    <Image src={profilePicture} alt={`${displayName} portrait`} sizes="(max-width: 760px) 96px, 144px" />
+                  )}
+                </div>
+                {isEditorMode && (
+                  <div className="portrait-editor">
+                    <input
+                      ref={portraitUpload.inputRef}
+                      type="file"
+                      accept={PROFILE_PHOTO_ACCEPT}
+                      hidden
+                      onChange={portraitUpload.onFileChange}
+                    />
+                    <button type="button" onClick={portraitUpload.openPicker} disabled={portraitUpload.isUploading}>
+                      <Camera size={13} aria-hidden="true" />
+                      {portraitUpload.isUploading ? "Uploading…" : "Change photo"}
+                    </button>
+                    {uploadedPortrait && (
+                      <button type="button" onClick={() => props.onUpdateProfileImage(undefined)} disabled={portraitUpload.isUploading}>
+                        Use default
                       </button>
                     )}
+                    {portraitUpload.error && <p className="portrait-editor-error" role="alert">{portraitUpload.error}</p>}
                   </div>
+                )}
+              </div>
+              <div>
+                <h2 className="split-title">Personal profile.</h2>
+                <p id="about-description" className={aboutExpanded ? "about-bio" : "about-bio folded"}>{publicBio}</p>
+                <div className="about-links">
+                  <button
+                    type="button"
+                    className="film-pill"
+                    aria-expanded={aboutExpanded}
+                    aria-controls="about-description"
+                    onClick={() => setAboutExpanded((expanded) => !expanded)}
+                  >
+                    {aboutExpanded ? "Read less" : "Read more"}
+                  </button>
+                  {github && <a className="film-pill" href={github} target="_blank" rel="noreferrer">GitHub</a>}
+                  {linkedin && <a className="film-pill" href={linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
+                </div>
+                {isEditorMode && (
+                  <div className="profile-source-editor">
+                    <span className="mono">CV / search description</span>
+                    <EditableText
+                      value={content?.profileData.bio || ""}
+                      onChange={(value) => props.onUpdateProfileField("bio", value)}
+                      isEditorMode
+                      multiline
+                      className="editable-field"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <h2 className="about-degrees-title">Education</h2>
+            <div className="degrees">
+              {visibleEducation.map(({ entry, originalIndex }) => (
+                <article className={`degree ${degreeSide(entry.degree)}`} key={`${entry.degree}-${originalIndex}`}>
+                  <h3>{degreeName(cleanLabel(entry.degree))}</h3>
+                  <p>
+                    <b>{cleanLabel(entry.institution)}</b>
+                    <span>{entry.year.replace(/\s*-\s*/, "–")}</span>
+                  </p>
+                  {isEditorMode && (
+                    <div className="editor-row-actions">
+                      <button type="button" onClick={() => props.onEditEducation(originalIndex)}><Edit3 size={13} /> Edit</button>
+                      <button type="button" onClick={() => props.onDeleteEducation(originalIndex)}><Trash2 size={13} /> Delete</button>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
             {isEditorMode && (
-              <button className="editor-add-btn" type="button" onClick={props.onAddExperience}>
-                <Plus size={14} /> Add experience
+              <button className="editor-add-btn" type="button" onClick={props.onAddEducation}>
+                <Plus size={14} /> Add education
               </button>
             )}
           </div>
         </section>
 
-        <section
-          className="sec capabilities"
-          id="capabilities"
-          data-editorial-theme="light"
-          data-mascot='{"x":0.88,"y":-0.56,"s":0.08,"w":0.75}'
+        <footer
+          className="split contact-me"
+          id="contact"
+          data-surface="split"
+          data-mascot='{"x":0,"y":0.6,"s":0.03,"w":0.62}'
         >
           <div className="wrap">
-            <SectionLabel>Capabilities</SectionLabel>
-            <div className="section-intro compact">
-              <h2 className="h2">Technical skills.</h2>
-            </div>
-
-            {isEditorMode && content ? (
-              <div className="capability-editor">
-                <EditableTagGroup label="AI-assisted engineering" group="aiTools" items={content.skillsData.aiTools} onUpdate={props.onUpdateSkills} />
-                <EditableTagGroup label="AI systems" group="aiSystems" items={content.skillsData.aiSystems} onUpdate={props.onUpdateSkills} />
-                <EditableTagGroup label="Frontend" group="frontend" items={content.skillsData.frontend} onUpdate={props.onUpdateSkills} />
-                <EditableTagGroup label="Backend" group="backend" items={content.skillsData.backend} onUpdate={props.onUpdateSkills} />
-                <EditableTagGroup label="Infrastructure" group="devops" items={content.skillsData.devops} onUpdate={props.onUpdateSkills} />
-              </div>
-            ) : (
-              <div className="capability-groups">
-                <article>
-                  <span className="mono">01</span>
-                  <h3>AI-assisted engineering</h3>
-                  <div className="capability-tags">
-                    {(content?.skillsData.aiTools ?? []).map((skill) => <span className="capability-tag" key={skill}>{skill}</span>)}
-                  </div>
-                </article>
-                <article>
-                  <span className="mono">02</span>
-                  <h3>AI systems</h3>
-                  <div className="capability-tags">
-                    {(content?.skillsData.aiSystems ?? []).map((skill) => <span className="capability-tag" key={skill}>{skill}</span>)}
-                  </div>
-                </article>
-                <article>
-                  <span className="mono">03</span>
-                  <h3>Full stack</h3>
-                  <div className="capability-tags">
-                    {fullStackSkills.map((skill) => <span className="capability-tag" key={skill}>{skill}</span>)}
-                  </div>
-                </article>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section
-          className="sec compact-about"
-          id="about"
-          data-editorial-theme="light"
-          data-mascot='{"x":-0.86,"y":-0.58,"s":0.08,"w":0.34}'
-        >
-          <div className="wrap">
-            <SectionLabel>About + education</SectionLabel>
-            <div className="about-education-grid">
-              <div className="about-compact-copy">
-                <div className="about-portrait-column">
-                  <div className="about-portrait">
-                    {uploadedPortrait?.url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={uploadedPortrait.url} alt={`${displayName} portrait`} />
-                    ) : (
-                      <Image src={profilePicture} alt={`${displayName} portrait`} sizes="(max-width: 760px) 96px, 144px" />
-                    )}
-                  </div>
-                  {isEditorMode && (
-                    <div className="portrait-editor">
-                      <input
-                        ref={portraitUpload.inputRef}
-                        type="file"
-                        accept={PROFILE_PHOTO_ACCEPT}
-                        hidden
-                        onChange={portraitUpload.onFileChange}
-                      />
-                      <button type="button" onClick={portraitUpload.openPicker} disabled={portraitUpload.isUploading}>
-                        <Camera size={13} aria-hidden="true" />
-                        {portraitUpload.isUploading ? "Uploading…" : "Change photo"}
-                      </button>
-                      {uploadedPortrait && (
-                        <button type="button" onClick={() => props.onUpdateProfileImage(undefined)} disabled={portraitUpload.isUploading}>
-                          Use default
-                        </button>
-                      )}
-                      {portraitUpload.error && <p className="portrait-editor-error" role="alert">{portraitUpload.error}</p>}
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <span className="mono">{displayName} / 2026</span>
-                  <h2 className="about-profile-heading">Personal profile.</h2>
-                  <div className={`about-disclosure ${aboutExpanded ? "open" : ""}`}>
-                    <button
-                      type="button"
-                      className="about-disclosure-trigger"
-                      aria-expanded={aboutExpanded}
-                      aria-controls="about-description"
-                      onClick={() => setAboutExpanded((expanded) => !expanded)}
-                    >
-                      <span className="mono">
-                        {aboutExpanded ? "Hide description" : "Read description"}
-                      </span>
-                      <i aria-hidden="true" />
-                    </button>
-                    <div
-                      className="about-description-panel"
-                      aria-hidden={!aboutExpanded}
-                    >
-                      <div>
-                        <p id="about-description">{publicBio}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="about-links">
-                    <a href={`mailto:${email}`}>Email ↗</a>
-                    {github && <a href={github} target="_blank" rel="noreferrer">GitHub ↗</a>}
-                    {linkedin && <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
-                  </div>
-                  {isEditorMode && (
-                    <div className="profile-source-editor">
-                      <span className="mono">CV / search description</span>
-                      <EditableText
-                        value={content?.profileData.bio || ""}
-                        onChange={(value) => props.onUpdateProfileField("bio", value)}
-                        isEditorMode
-                        multiline
-                        className="editable-field"
-                      />
-                    </div>
-                  )}
+            <div className="split-grid">
+              <div className="split-side side-blue" data-side="blue">
+                <h2>Contact me.</h2>
+                <p>Available for engineering roles and collaborations.</p>
+                <div className="contact-buttons">
+                  <a className="btn" href={`mailto:${email}?subject=Hello Francesco`}>Email me <span className="arr">→</span></a>
+                  <Link className="btn btn-ghost" href="/cv"><FileText size={17} /> Open CV</Link>
                 </div>
               </div>
-
-              <div className="education-compact-list">
-                {visibleEducation.map(({ entry, originalIndex }, index) => (
-                  <article key={`${entry.degree}-${originalIndex}`}>
-                    <span className="mono">0{index + 1} · {entry.year}</span>
-                    <h3>{cleanLabel(entry.degree)}</h3>
-                    <p>{cleanLabel(entry.institution)}</p>
-                    {isEditorMode && (
-                      <div className="editor-row-actions">
-                        <button type="button" onClick={() => props.onEditEducation(originalIndex)}><Edit3 size={13} /> Edit</button>
-                        <button type="button" onClick={() => props.onDeleteEducation(originalIndex)}><Trash2 size={13} /> Delete</button>
-                      </div>
-                    )}
-                  </article>
-                ))}
+              <div className="split-side side-orange" data-side="orange">
+                <ul className="contact-list">
+                  <li><a href={`mailto:${email}`}><b>Email</b><span>{email}</span></a></li>
+                  {github && <li><a href={github} target="_blank" rel="noreferrer"><b>GitHub</b><span>Code and projects</span></a></li>}
+                  {linkedin && <li><a href={linkedin} target="_blank" rel="noreferrer"><b>LinkedIn</b><span>Work and studies</span></a></li>}
+                </ul>
+                <p className="contact-legal">© {tidyCase(displayName)} {new Date().getFullYear()}</p>
                 {isEditorMode && (
-                  <button className="editor-add-btn" type="button" onClick={props.onAddEducation}>
-                    <Plus size={14} /> Add education
-                  </button>
+                  <EditableText
+                    as="span"
+                    value={content?.lastDeployment || ""}
+                    onChange={props.onUpdateLastDeployment}
+                    isEditorMode
+                    className="editable-field"
+                  />
                 )}
               </div>
             </div>
-          </div>
-        </section>
-
-        <footer
-          className="contact recruiter-contact"
-          id="contact"
-          data-editorial-theme="dark"
-          data-mascot='{"x":0,"y":0.38,"s":0.24,"w":0.62}'
-        >
-          <div className="wrap">
-            <span className="mono contact-kicker">Available for engineering roles and collaborations.</span>
-            <h2 className="h2">Contact me.</h2>
-            <div className="contact-actions">
-              <a className="btn" href={`mailto:${email}?subject=Hello Francesco`}>Email me <span className="arr">→</span></a>
-              <Link className="btn btn-ghost" href="/cv"><FileText size={17} /> Open CV</Link>
-            </div>
-            <div className="contact-directory">
-              <a href={`mailto:${email}`}>{email}</a>
-              {github && <a href={github} target="_blank" rel="noreferrer">GitHub ↗</a>}
-              {linkedin && <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
-              <Link href="/cv">CV ↗</Link>
-            </div>
-            <div className="foot-mark" aria-hidden="true">{firstName.toLowerCase()}*</div>
-            <div className="foot-base">
-              <p className="mono">© {displayName} {new Date().getFullYear()}</p>
-              {isEditorMode && (
-                <EditableText
-                  as="span"
-                  value={content?.lastDeployment || ""}
-                  onChange={props.onUpdateLastDeployment}
-                  isEditorMode
-                  className="editable-field"
-                />
-              )}
-            </div>
+            <div className="name-mark" aria-hidden="true">{firstName.toLowerCase()}*</div>
           </div>
         </footer>
       </main>
 
       <div className="utility-dock" aria-label="Portfolio controls">
-        <ColorPicker
-          defaultH={props.accentColor.h}
-          defaultS={props.accentColor.s}
-          defaultL={props.accentColor.l}
-          onColorChange={props.onColorChange}
-          canPersist={isAuthenticated}
-          onPersistDefault={props.onPersistAccentColor}
-        />
-        <button type="button" onClick={props.onToggleTheme} title={`Use ${theme === "dark" ? "light" : "dark"} theme`}>
-          {theme === "dark" ? <Sun /> : <Moon />}<span>Theme</span>
-        </button>
         <button type="button" onClick={props.onToggleEditor} title={isEditorMode ? "Leave editor mode" : "Enter editor mode"}>
           <Edit3 /><span>{isEditorMode ? "Editing" : "Edit"}</span>
         </button>

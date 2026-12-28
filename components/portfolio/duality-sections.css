@@ -1,0 +1,165 @@
+/* ============================================================
+   AFTER THE FILM: the same two colours, all the way down
+   .split  two halves over the still seam (.split-field), research left, software right
+   .block  one whole colour that slides across the seam on a slanted edge
+============================================================ */
+.recruiter-portfolio .split{padding:clamp(96px,15vh,150px) 0}
+.recruiter-portfolio .block{
+  --lean:clamp(28px,5vw,80px);padding:calc(clamp(84px,13vh,130px) + var(--lean)) 0;color:var(--fg);
+  clip-path:polygon(0 var(--lean),100% 0,100% calc(100% - var(--lean)),0 100%)
+}
+.block.side-orange{background:var(--film-orange) radial-gradient(circle,rgba(44,23,17,.2) 1.5px,transparent 2px) 0 0/64px 64px}
+.block.side-blue{
+  background:linear-gradient(rgba(223,232,255,.09) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(223,232,255,.09) 1px,transparent 1px) 0 0/64px 64px,var(--film-blue)
+}
+.recruiter-portfolio main>[id]{scroll-margin-top:0}
+
+/* both columns stay clear of the whole slant, so no word ever crosses the seam */
+.split-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vh,64px) calc(2*var(--k) + clamp(24px,4vw,64px))}
+.split-title{font-weight:800;font-size:clamp(2.3rem,5vw,4.9rem);line-height:.96;letter-spacing:-.045em;text-wrap:balance}
+.split-grid>.split-title{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
+.split-title span{color:var(--fg)}
+.split-side{min-width:0}
+.split-side h3,.skill-group h3{font-weight:800;font-size:clamp(1.3rem,2vw,1.85rem);line-height:1.08;letter-spacing:-.03em}
+.side-orange{--fill:var(--film-bark);--on:#ffe9d2}
+.side-blue{--fill:var(--film-ice);--on:var(--film-blue)}
+.recruiter-portfolio p{text-wrap:pretty}
+
+/* Work */
+.project-shot{margin-top:20px;aspect-ratio:2;border-radius:22px;background:var(--tile);color:var(--film-blue)}
+.side-orange .project-shot{color:var(--film-bark)}
+.project-shot svg{display:block;width:100%;height:100%}
+.project-group ul,.contact-list{list-style:none;margin:14px 0 0;padding:0}
+.project-group li,.contact-list li{border-bottom:1px solid var(--rule)}
+.project-group li a,.contact-list a{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 -16px;padding:15px 16px;
+  border-radius:14px;color:inherit;text-decoration:none;font-size:1.08rem;transition:background-color .2s,color .2s
+}
+.project-group li b,.contact-list b{font-weight:700}
+.project-group li span,.contact-list span{font-size:.96rem;color:var(--soft);transition:color .2s;overflow-wrap:anywhere}
+@media(hover:hover){
+  .project-group li a:hover,.contact-list a:hover{background:var(--fill);color:var(--on)}
+  .project-group li a:hover span,.contact-list a:hover span{color:inherit}
+}
+.project-group li a:focus-visible,.contact-list a:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.recruiter-portfolio .film-pill{background:none;cursor:pointer}
+@media(hover:hover){.recruiter-portfolio .film-pill:hover{background:var(--fill)}}
+.project-group .film-pill{margin-top:24px}
+
+/* AI workflow */
+.workflow-heading{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,3fr);gap:clamp(24px,4vw,64px);align-items:end}
+.workflow-heading>p{font-size:clamp(1.05rem,1.35vw,1.3rem);max-width:32ch}
+.workflow-steps{list-style:none;margin:clamp(44px,8vh,80px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,24px)}
+.workflow-steps li{background:var(--tile);border-radius:22px;padding:clamp(20px,2vw,30px)}
+.workflow-steps svg{width:clamp(64px,7vw,104px);height:auto}
+.workflow-steps h3{margin-top:clamp(28px,6vh,64px);font-weight:800;font-size:clamp(1.5rem,2.3vw,2.2rem);line-height:1;letter-spacing:-.035em}
+.workflow-steps p{margin-top:10px;max-width:26ch}
+
+/* Experience and skills */
+.role+.role{margin-top:clamp(40px,7vh,72px)}
+.role-when{display:block;font-weight:600;color:var(--soft)}
+.role h3{margin-top:.35em;overflow-wrap:break-word}
+.experience-company{margin-top:8px;font-weight:600}
+.experience-detail>p{margin-top:14px;max-width:46ch}
+.pill-list,.capability-tags{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pill-list li,.capability-tag{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 15px;border-radius:99px;
+  background:var(--tile);color:var(--film-blue);font-weight:600;font-size:.95rem
+}
+.side-orange :is(.pill-list li,.capability-tag){color:var(--film-bark)}
+.pill-list li input.editable-field,.pill-list li .editable-field{color:inherit}
+.skill-group+.skill-group{margin-top:clamp(36px,6vh,56px)}
+.skill-group .pill-list li{min-height:48px;padding:8px 20px;font-size:clamp(1rem,1.2vw,1.15rem)}
+.recruiter-portfolio .capabilities{padding-top:clamp(20px,4vh,48px)}
+
+/* About */
+.about-intro{display:grid;grid-template-columns:clamp(200px,24vw,340px) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.about-portrait-column{display:grid;gap:12px}
+.about-me .about-portrait{width:100%;aspect-ratio:1;border:0;border-radius:28px;background:var(--tile)}
+.about-me .about-portrait::after{display:none}
+.about-me .about-portrait img{filter:none;mix-blend-mode:normal}
+.about-bio{margin-top:18px;max-width:62ch;font-size:clamp(1rem,1.2vw,1.15rem);line-height:1.6}
+.about-bio.folded{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.about-links{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:8px}
+.about-degrees-title{margin-top:clamp(56px,10vh,100px);font-weight:800;font-size:clamp(1.5rem,2.4vw,2.3rem);letter-spacing:-.035em}
+.degrees{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.6vw,24px);margin-top:22px}
+.degree{
+  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(40px,8vh,84px);min-width:0;
+  padding:clamp(22px,2.8vw,42px);border-radius:28px;background:#8fb0ff;color:var(--navy);--fg:var(--navy);--bg:#8fb0ff;--rule:rgba(15,27,68,.35)
+}
+.degree.software{background:var(--film-orange);color:var(--film-bark);--fg:var(--film-bark);--bg:var(--film-orange);--rule:rgba(44,23,17,.35)}
+.degree h3{font-weight:800;font-size:clamp(1.6rem,3.1vw,3.1rem);line-height:.98;letter-spacing:-.04em;text-wrap:balance;max-width:13em}
+.degree>p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:clamp(1rem,1.25vw,1.2rem)}
+
+/* Contact */
+.contact-me h2{font-weight:800;font-size:clamp(2.8rem,6.6vw,6.6rem);line-height:.9;letter-spacing:-.05em}
+.contact-me .side-blue>p{margin-top:20px;max-width:34ch;font-size:clamp(1rem,1.25vw,1.2rem)}
+.contact-buttons{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
+.contact-list{margin-top:0}
+.contact-list li:first-child{border-top:1px solid var(--rule)}
+.contact-legal{margin-top:22px;color:var(--soft)}
+.recruiter-portfolio .contact-me{padding-bottom:clamp(20px,4vh,40px);position:relative;z-index:2;min-height:100vh;min-height:100svh;display:flex}
+.contact-me>.wrap{width:100%;display:flex;flex-direction:column;justify-content:space-between}
+/* one word, two colours: the gradient is pinned to the screen, exactly on the seam */
+.name-mark{
+  margin-top:clamp(40px,9vh,100px);font-weight:800;font-size:min(17.2vw,17rem);line-height:.95;letter-spacing:-.055em;white-space:nowrap;
+  text-align:center;padding-bottom:.08em;user-select:none;color:transparent;
+  background:linear-gradient(var(--tilt),var(--film-ice) 50%,var(--film-bark) 50%) fixed;-webkit-background-clip:text;background-clip:text
+}
+
+/* menu, rail and buttons take the colour of whatever is behind them */
+.recruiter-portfolio .nav-links a,.recruiter-portfolio .menu-toggle{font-family:var(--font-display);font-size:1rem;font-weight:600;letter-spacing:0;text-transform:none}
+.recruiter-portfolio .nav-links .btn{font-size:.95rem;padding:.6em 1.2em}
+.workflow-heading h2 span{display:block}
+.recruiter-portfolio[data-film=""]:not(.menu-open) .nav.scrolled,
+.recruiter-portfolio[data-film="reading"]:not(.menu-open) .nav.scrolled{box-shadow:none;backdrop-filter:none;color:var(--film-bark);background:linear-gradient(var(--tilt),var(--film-blue) 50%,var(--film-orange) 50%) fixed}
+.recruiter-portfolio[data-film]:not([data-film="hero"]):not([data-film="playing"]):not(.menu-open)[data-nav="orange"] .nav.scrolled{background:var(--film-orange);color:var(--film-bark)}
+.recruiter-portfolio[data-film]:not([data-film="hero"]):not([data-film="playing"]):not(.menu-open)[data-nav="blue"] .nav.scrolled{background:var(--film-blue);color:var(--film-ice)}
+.recruiter-portfolio:is([data-film=""],[data-film="reading"]):not(.menu-open)[data-nav="split"] .brand{color:var(--film-ice)}
+.recruiter-portfolio:not([data-film="hero"]):is([data-nav="orange"],[data-nav="split"]) .nav .btn{background:var(--film-bark);color:#ffe9d2}
+.recruiter-portfolio:is([data-film=""],[data-film="reading"])[data-nav="split"] .nav-links a:not(.btn){
+  color:transparent;background:linear-gradient(90deg,var(--film-ice) var(--film-nav-split,calc(50% + var(--k)*.93)),var(--film-bark) 0) fixed;-webkit-background-clip:text;background-clip:text
+}
+.recruiter-portfolio:is([data-film=""],[data-film="reading"])[data-nav="split"] .nav-links a:not(.btn)::after{background:var(--film-bark)}
+.recruiter-portfolio .section-progress{transition:color .3s}
+.recruiter-portfolio:is([data-film=""],[data-film="reading"]) .section-progress{color:var(--film-ice)}
+.recruiter-portfolio[data-film=""][data-mid="orange"] .section-progress{color:var(--film-bark)}
+.recruiter-portfolio .section-progress span{background:var(--navy);color:var(--film-ice);border:0;font-family:var(--font-display);font-size:.85rem;font-weight:600;letter-spacing:0;text-transform:none}
+.recruiter-portfolio .utility-dock{background:var(--navy);color:var(--film-ice)}
+.recruiter-portfolio .utility-dock span{font-family:var(--font-display);font-size:.72rem;letter-spacing:0;text-transform:none}
+.recruiter-portfolio .mobile-menu>p{margin-top:auto}
+.recruiter-portfolio .ss-panel{--font-mono:var(--font-display)}
+@media(max-width:820px){.recruiter-portfolio[data-film=""][data-mid="split"] .section-progress{color:var(--film-bark)}}
+
+@media(max-width:1000px){
+  .workflow-steps{grid-template-columns:1fr 1fr}
+  .workflow-heading{grid-template-columns:1fr}
+}
+/* phones: each half becomes a full-width block, blue then orange */
+@media(max-width:760px){
+  .recruiter-portfolio .split{padding:0}
+  .split>.wrap{padding:0;max-width:none}
+  .split-grid{grid-template-columns:1fr;gap:0}
+  .split-grid>.split-title{display:contents}
+  .split-title{font-size:clamp(2.3rem,11vw,4rem)}
+  .recruiter-portfolio .block{--lean:0px;clip-path:none;padding:76px 0}
+  .recruiter-portfolio .section-progress{display:none} /* it sat on top of the text; the menu does this job */
+  .split-grid>.split-title>span{padding:76px 20px 0;font-size:clamp(2.5rem,12vw,4rem)}
+  .split-grid>.split-side{padding:28px 20px 72px}
+  .split-grid>.split-title>.side-blue,.split-side.side-blue{background:var(--film-blue)}
+  .split-grid>.split-title>.side-orange,.split-side.side-orange{background:var(--film-orange)}
+  .split-grid>.split-title>.side-blue{order:1}.split-side.side-blue{order:2}.split-grid>.split-title>.side-orange{order:3}.split-side.side-orange{order:4}
+  .recruiter-portfolio .capabilities{padding-top:0}
+  .workflow-steps li{display:grid;grid-template-columns:64px 1fr;column-gap:18px;align-items:start}
+  .workflow-steps{grid-template-columns:1fr}
+  .workflow-steps svg{width:64px;grid-row:span 2}
+  .workflow-steps h3{margin-top:0}
+  .about-intro{grid-template-columns:1fr}
+  .about-portrait-column{width:min(60vw,240px)}
+  .degrees{grid-template-columns:1fr}
+  .recruiter-portfolio .contact-me{padding:0;min-height:0}
+  .contact-me .split-grid>.split-side{padding-top:76px}
+  .contact-me .split-grid>.side-orange{padding-top:44px;padding-bottom:20px}
+  .name-mark{margin:0;padding:0 20px 84px;font-size:17.4vw;background:var(--film-orange);color:var(--film-bark);-webkit-background-clip:border-box;background-clip:border-box}
+  .editor-add-projects.side-blue{margin:0;padding:20px;background:var(--film-blue)}
+}
