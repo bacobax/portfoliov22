@@ -35,6 +35,23 @@ describe("regional CV catalog", () => {
     }
   })
 
+  it("targets Canada with a Letter, photo-free résumé offered in English and Canadian French", () => {
+    expect(templateForCountry("Canada")).toBe("canadian_resume")
+    expect(COUNTRY_LOCALES.Canada).toEqual(["en", "fr"])
+    const hub = createInitialHub(cloneDefaultContent())
+    const preset = createRegionalPreset({
+      name: "Canada",
+      country: "Canada",
+      locale: "fr",
+      sourceContent: materializeCvPresets(hub)[0].content,
+    })
+    expect(preset.design.page).toBe("Letter")
+    expect(preset.regionalOptions.showPhoto).toBe(false)
+    expect(preset.regionalOptions.personalFields).toEqual([])
+    expect(preset.content.sections.find((section) => section.id === "experience")?.title).toBe("Expérience professionnelle")
+    expect(cvPresetSchema.safeParse(preset).success).toBe(true)
+  })
+
   it("creates from canonical content and localizes only template-derived headings", () => {
     const hub = createInitialHub(cloneDefaultContent())
     const source = materializeCvPresets(hub)[0].content
@@ -123,6 +140,9 @@ describe("regional CV catalog", () => {
     expect(inferCvCountry("Manchester, United Kingdom")).toBe("United Kingdom")
     expect(inferCvCountry("Cuneo (CN), Italia")).toBe("Italy")
     expect(inferCvCountry("Remote")).toBe("Italy")
+    expect(inferCvCountry("Montréal, QC")).toBe("Canada")
+    expect(inferCvCountry("Oslo")).toBe("Norway")
+    expect(inferCvCountry("Zürich")).toBe("Switzerland")
   })
 })
 

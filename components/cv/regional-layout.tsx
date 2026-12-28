@@ -165,7 +165,7 @@ function PersonalDetails({ data }: { data: CvData }) {
     workAuthorization: extras.workAuthorization,
     drivingLicences: extras.drivingLicences.join(", "),
     references: extras.references.map((reference) =>
-      [reference.name, reference.role, reference.organization].filter(Boolean).join(" · "),
+      [reference.name, reference.role, reference.organization, reference.email].filter(Boolean).join(" · "),
     ).join("; "),
   }
   const present = fields.filter((field) => values[field])
@@ -301,7 +301,7 @@ const regionalStyles = `
   .region-portrait { position: relative; width: 27mm; height: 32mm; overflow: hidden; background: var(--cv-soft); border-radius: var(--cv-photo-radius, 0); }
   .region-portrait img { width: 100%; height: 100%; object-fit: cover; }
   .region-personal { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; padding: 8px 0; border-bottom: 1px solid #d9dee2; font-size: 8pt; }
-  .region-personal div { display: flex; gap: 5px; } .region-personal dt { color: var(--cv-muted); } .region-personal dd { margin: 0; font-weight: 600; }
+  .region-personal div { display: flex; gap: 5px; } .region-personal dt { color: var(--cv-muted); flex: none; } .region-personal dd { margin: 0; font-weight: 600; }
   .region-body { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 16px; }
   .regional-cv--has-sidebar .region-body { grid-template-columns: var(--cv-sidebar-width, 54mm) minmax(0,1fr); }
   .regional-cv--sidebar-right .region-sidebar { grid-column: 2; grid-row: 1; padding-right: 0; padding-left: 13px; border-right: 0; border-left: 1px solid #d9dee2; }
@@ -353,6 +353,14 @@ const regionalStyles = `
   .regional-cv--us_resume .region-entry { grid-template-columns: 1fr auto; }
   .regional-cv--us_resume .region-entry__date { grid-column: 2; grid-row: 1; text-align: right; }
   .regional-cv--us_resume .region-entry__content { grid-column: 1; grid-row: 1; }
+
+  .regional-cv--canadian_resume { --cv-accent:#a4161a; }
+  .regional-cv--canadian_resume .region-header { grid-template-columns: 1fr auto; }
+  .regional-cv--canadian_resume .region-header__eyebrow, .regional-cv--canadian_resume .region-portrait { display:none; }
+  .regional-cv--canadian_resume .region-section > h2 { color: var(--cv-ink); border-bottom-width: 1.5px; }
+  .regional-cv--canadian_resume .region-entry { grid-template-columns: 1fr auto; }
+  .regional-cv--canadian_resume .region-entry__date { grid-column: 2; grid-row: 1; text-align: right; }
+  .regional-cv--canadian_resume .region-entry__content { grid-column: 1; grid-row: 1; }
 
   .regional-cv--germanic_tabular { --cv-accent:#8a1c24; font-family: Arial, sans-serif; }
   .regional-cv--germanic_tabular .region-header h1 { font-size: 22pt; letter-spacing: .01em; }
