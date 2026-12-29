@@ -3,12 +3,9 @@
 import { useEffect, useId, useState } from "react"
 import { Bold, Check, Italic, Minimize2 } from "lucide-react"
 
-import type { CvDesign } from "@/lib/cv-document"
+import { FONT_MAX_PT, FONT_MIN_PT, FONT_STEP_PT, type CvDesign } from "@/lib/cv-document"
 import type { CvPaginationState } from "./cv-paged-proof"
 
-export const FONT_MIN_PT = 9
-export const FONT_MAX_PT = 13
-const FONT_STEP_PT = 0.5
 /** Below this the toolbar flags the size; it is still allowed. */
 const READABLE_MIN_PT = 10
 

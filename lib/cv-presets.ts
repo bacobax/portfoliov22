@@ -150,6 +150,14 @@ export function createRegionalPreset(input: {
   }
 }
 
+/** A hidden draft with everything the source CV has: wording, design, custom titles and options. */
+export function copyPreset(source: CvPreset, input: { name: string; country: CvCountry; locale: CvLocale; layout?: CvLayoutId }): CvPreset {
+  let copy: CvPreset = { ...clone(source), id: uid(), name: input.name, visible: false }
+  if (input.layout && input.layout !== copy.layout) copy = changePresetTemplate(copy, input.layout)
+  if (input.locale !== copy.documentLanguage) copy = changePresetLanguage(copy, input.locale)
+  return { ...copy, targetCountry: input.country }
+}
+
 /** Kept for call sites that only need a deterministic empty regional preset. */
 export function createEmptyPreset(name: string, layout: CvLayoutId): CvPreset {
   const country = CV_TEMPLATE_BY_ID[layout].countries[0]

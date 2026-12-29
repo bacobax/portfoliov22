@@ -30,6 +30,11 @@ export const cvDesignSchema = z.object({
   targetPages: z.number().int().min(1).max(6).optional(),
 })
 
+/** Body text sizes the editor's toolbar and the page-fit API step through. */
+export const FONT_MIN_PT = 9
+export const FONT_MAX_PT = 13
+export const FONT_STEP_PT = 0.5
+
 export type CvDesign = z.infer<typeof cvDesignSchema>
 
 export const defaultCvDesign = (accent = "#0f6c72"): CvDesign =>

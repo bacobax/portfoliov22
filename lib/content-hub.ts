@@ -828,20 +828,28 @@ export function reconcileResolvedPresets(
         ["experience", "education", "projects"].includes(source) &&
         section.data.type === "log"
       ) {
+        // Entries that name their portfolio entity own it. A title match may only claim one that is
+        // still free, or two entries would collapse into the same ID; entries already stored as
+        // local to this CV stay local.
+        const claimed = new Set(section.data.entries.flatMap((entry) => entry.id && findEntityById(hub.portfolio, source, entry.id) ? [entry.id] : []))
+        const knownLocal = new Set((previousSection?.localEntries ?? []).map((entry) => entry.id))
         for (const entry of section.data.entries) {
-          sectionConfig.entryOrder = [...(sectionConfig.entryOrder ?? []), entry.id]
           let entity = entry.id ? findEntityById(hub.portfolio, source, entry.id) : undefined
-          if (!entity) {
+          if (!entity && !knownLocal.has(entry.id)) {
             const naturalKey = `${normalizedKey(entry.title)}|${normalizedKey(entry.subtitle)}`
             if (source === "experience") entity = maps.experience.get(naturalKey)
             if (source === "education") entity = maps.education.get(naturalKey)
             if (source === "projects") entity = maps.projects.get(naturalKey)
+            if (entity && claimed.has(entity.id || "")) entity = undefined
           }
+          // The stored ID, so an entry matched by title keeps its requested position.
+          sectionConfig.entryOrder = [...(sectionConfig.entryOrder ?? []), entity?.id || entry.id]
           if (!entity) {
             sectionConfig.localEntries = [...(sectionConfig.localEntries ?? []), clone(entry)]
             continue
           }
           const entityId = entity.id || ""
+          claimed.add(entityId)
           sectionConfig.itemIds.push(entityId)
 
           if (isActive) {

@@ -2,6 +2,8 @@
 
 CVs are versioned JSON documents stored in MongoDB Atlas. Files under `.cv-work/` are disposable working copies and are ignored by Git. A draft is private until it is published.
 
+To let an LLM list, edit, fit and export CVs directly, use the MCP server or the REST routes in [cv-api.md](cv-api.md). The commands below work on local files instead.
+
 ```bash
 npm run cv -- list --server https://example.com --password "$CV_ADMIN_PASSWORD"
 npm run cv -- pull CV_ID --server https://example.com
